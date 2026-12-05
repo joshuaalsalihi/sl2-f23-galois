@@ -13,6 +13,7 @@ sorry-free `Solution.lean` verifiable by Comparator against `Challenge.lean`.
 import Sl2F23Galois
 import Sl2F23Galois.EmbeddingReduction
 import Sl2F23Galois.Psl23Poly
+import Sl2F23Galois.Psl23Irreducible
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -32,8 +33,8 @@ Stepping stone to `T1c`. The two-prime subset-sum scaffold (`p = 17`, degrees `{
 already proved in `Sl2F23Galois/Psl23Poly.lean`; Rabin irreducibility is in
 `Sl2F23Galois/TauCetiInputs.lean` (`rabin_irreducible_iff`), and the remainder chains are in
 `compute/psl23-modp-and-rabin/03-rabin-chain.gp.txt`. -/
-theorem f23_irreducible : Irreducible f23Q := by
-  sorry
+theorem f23_irreducible : Irreducible f23Q :=
+  f23Q_irreducible
 
 /-- **T1b. Square discriminant of `f₂₃`.**
 Stepping stone to `T1c`. Together with `rootAction_mem_alternatingGroup_iff_isSquare_discr`

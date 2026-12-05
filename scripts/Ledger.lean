@@ -21,6 +21,7 @@ import Sl2F23Galois.GaloisCertVerifier
 import Sl2F23Galois.CentralLifting
 import Sl2F23Galois.LocalLiftingTame
 import Sl2F23Galois.Psl23Poly
+import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
 import Sl2F23Galois.EmbeddingReduction
@@ -41,6 +42,7 @@ open Lean Elab Command in
     `Sl2F23Galois.CentralLifting,
     `Sl2F23Galois.LocalLiftingTame,
     `Sl2F23Galois.Psl23Poly,
+    `Sl2F23Galois.Psl23Irreducible,
     `Sl2F23Galois.Sl2SnapEndgame,
     `Sl2F23Galois.TauCetiInputs,
     `Sl2F23Galois.EmbeddingReduction,

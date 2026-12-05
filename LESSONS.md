@@ -62,34 +62,48 @@ pay the same debugging cost twice.
     Whenever you add a new module under `Sl2F23Galois/`, add it to all three files and verify
     `lake build && lake env lean scripts/Audit.lean` passes before pushing.
 
+11. **Zero-duplication kernel `rfl` certificates for `(ZMod p)[X]` Rabin irreducibility:**
+    In Lean 4's call-by-name WHNF kernel reducer, nested `let`-bindings or recursive modular
+    exponentiation (`base' := mulMod base base`, `remAsc` folding `stepMod`) duplicate intermediate
+    terms exponentially and hit `maxRecDepth`. Instead, use explicit concrete `List ℕ` witnesses:
+    verify `a * b ≡ G * q + r (mod p)` via `PolyZModCert.checkMulMod`, build a Frobenius power
+    table `P[j] ≡ (X^p)^j (mod G)` via `checkPowTable`, and verify each Frobenius step
+    `R[k+1] = ∑_j (R[k])_j · P[j]` via `checkFrobChain` using `(a(X))^p = a(X^p)` in `(ZMod p)[X]`.
+    This checks degree-23 and degree-12 Rabin certificates in seconds by pure kernel `rfl` (zero
+    `native_decide`). Also note that for composite degree `d = 12`, Rabin requires coprimality
+    with BOTH `X^(p^6) - X` (`s = 2`) and `X^(p^4) - X` (`s = 3`), not just `X^p - X`, and
+    subset-sum irreducibility at `p = 73` requires certifying BOTH degree-12 factors `h73a` and
+    `h73b`.
+
 ## Mathematical & computational traps specific to `f₂₃`
 
-11. **Single-prime mod-$p$ irreducibility is impossible for `f₂₃`:**
+12. **Single-prime mod-$p$ irreducibility is impossible for `f₂₃`:**
     Because `disc(f₂₃)` is a square, `Gal(f₂₃/ℚ) ≤ A₂₄`, which contains no 24-cycle. Every good
     prime splits `f₂₃` into even permutations! Use the two-prime subset-sum certificate (`p = 17`
-    with `{1, 23}` and `p = 73` with `{12, 12}`) already scaffolded in `Sl2F23Galois/Psl23Poly.lean`.
+    with `{1, 23}` and `p = 73` with `{12, 12}`) already scaffolded in `Sl2F23Galois/Psl23Poly.lean`
+    and discharged in `Sl2F23Galois/Psl23Irreducible.lean`.
 
-12. **No $k \le 3$ subset or 253-point resolvent separates $\mathrm{PSL}_2(\mathbb{F}_{23})$ from $M_{24}$ or $A_{24}$:**
+13. **No $k \le 3$ subset or 253-point resolvent separates $\mathrm{PSL}_2(\mathbb{F}_{23})$ from $M_{24}$ or $A_{24}$:**
     All three groups are 3-transitive on 24 points. On `f₂₃`, the minimal subset separator is the
     4-sum resolvent (degree 10626, splitting as `{1518, 1518, 1518, 3036, 3036}`). See
     `docs/claimed-proof/psl23-separator-scoping.tex`.
 
-13. **Natural degree-24 trace form does NOT detect $\mathrm{SL}_2(\mathbb{F}_{23})$:**
+14. **Natural degree-24 trace form does NOT detect $\mathrm{SL}_2(\mathbb{F}_{23})$:**
     Because $23 \equiv 7 \pmod{8}$, the degree-24 trace form fails to detect the central extension
     obstruction (the $S_4$-coset trace form has degree 253). Use the cohomological Brauer class
     `sl2_23_brauerClass` in `Sl2F23Galois/EmbeddingReduction.lean` instead.
 
-14. **Do NOT run `bnfinit(K)` on `f₂₃`:**
+15. **Do NOT run `bnfinit(K)` on `f₂₃`:**
     Computing the class group of $K = \mathbb{Q}[y]/(f_{23})$ timed out after 8h single-threaded
     and 4h 6-thread parallel in PARI/GP. Route A (`EmbeddingReduction.lean` + local Brauer
     invariants) avoids `bnfinit` entirely.
 
-15. **PARI/GP `for()` scoping trap:**
+16. **PARI/GP `for()` scoping trap:**
     In PARI/GP, local loop variables inside a function body do not mutate outer state cleanly
     across nested loops; keep certificate-generation loops top-level and assert every printed
     identity before exiting `0`.
 
-16. **Smaller totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial is an open shortcut:**
+17. **Smaller totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial is an open shortcut:**
     `f₂₃` has 1729-digit discriminant and a 4885-digit constant term on its degree-1518 resolvent
     factor. Finding a totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial with much smaller
     coefficients and ramified primes would dramatically simplify `T1b`, `T1c`, and `T2c` in Lean!
