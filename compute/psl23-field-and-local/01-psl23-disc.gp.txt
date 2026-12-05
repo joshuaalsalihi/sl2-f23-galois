@@ -1,0 +1,113 @@
+\\ 01-psl23-disc.gp
+\\
+\\ What:
+\\   UNCONDITIONAL discriminant and ramified-prime set of the degree-24 field
+\\     K = Q[y]/(f)  (LMFDB 24.24.112...056.1, supposedly PSL(2,F_23))
+\\   where f is the polynomial of compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp.
+\\   Establishes: disc(K) = 2^22 * 7^12 * 13^16 * 23^34 * 47^22 * 61^12 * 113^18,
+\\   that this is a perfect square, that the ramified primes are EXACTLY
+\\   {2,7,13,23,47,61,113}, and the factorization structure of the index
+\\   [O_K : Z[theta]] = sqrt(poldisc(f)/disc(K)).
+\\
+\\ Grounds: UNCONDITIONAL.  PARI/GP 2.19.1 nfbasis/nfdisc use the round-4
+\\   (Buchmann-Lenstra) algorithm by default, which certifies the maximal order
+\\   without factoring disc(f); nfcertify independently certifies the maximality
+\\   of the order returned by nfinit.  The ramified-prime list of the old
+\\   script 03 of sl2-1mod8-7mod8-criterion (an LMFDB input) is NOT used:
+\\   instead disc(f) is factored (with a time limit) and the fact that only the
+\\   seven primes occur in disc(K) is proved by nfdisc itself; the factorization
+\\   of the index then accounts for all remaining prime divisors of poldisc(f).
+\\   polredbest is a heuristic reduction, but its output is verified here by
+\\   nfisisom and direct checks (same field, irreducibility, same discriminant).
+\\
+\\ (The galois_group label is NOT used in this script.)
+
+setrand(1);
+default(parisize, 4G);
+default(parisizemax, "16G");
+default(debugmem, 0);
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+print("=== Part 1: unconditional disc(K) via the round-4 algorithm ===");
+print("  f irreducible (mod-p certificate): ", polisirreducible(f));
+t0 = gettime();
+DK = nfdisc(f);
+print("  time for nfdisc(f) (no hints): ", gettime(), " ms");
+print("  disc(K) = ", DK);
+print("  disc(K) factorization = ", factor(DK));
+expected = [2, 22; 7, 12; 13, 16; 23, 34; 47, 22; 61, 12; 113, 18];
+if(factor(DK) != expected, error("disc(K) does not match the expected factorization"));
+print("  disc(K) = 2^22 * 7^12 * 13^16 * 23^34 * 47^22 * 61^12 * 113^18: OK");
+print("  disc(K) is a perfect square (so Gal(f/Q) <= A_24): ", issquare(DK));
+R = factor(DK)[, 1]~;
+print("  ramified primes of K (primes dividing disc(K)) = ", R);
+if(R != [2, 7, 13, 23, 47, 61, 113], error("ramified prime set unexpected"));
+print();
+
+print("=== Part 2: independent certification of the maximal order ===");
+K = nfinit(f);
+cert = nfcertify(K);
+print("  nfcertify(nfinit(f)) = ", cert, "   ([] means the maximal order is proven)");
+if(cert != [], error("nfcertify did not certify the maximal order"));
+P = [2, 7, 13, 23, 47, 61, 113];
+DK2 = nfdisc([f, P]);
+print("  nfdisc([f, P]) with the ramified-prime list = ", DK2);
+if(DK2 != DK, error("nfdisc with the prime list disagrees with the unconditional nfdisc"));
+print("  cross-check OK: the prime-list computation agrees, so no prime outside P ramifies");
+print();
+
+print("=== Part 3: index [O_K : Z[theta]] and the factorization of disc(f) (documentation) ===");
+Df = poldisc(f);
+print("  poldisc(f) has ", #digits(Df), " digits");
+if(Df % DK != 0, error("disc(K) does not divide poldisc(f)"));
+q2 = Df / DK;
+if(!issquare(q2), error("poldisc(f)/disc(K) is not a square"));
+sDf = sqrtint(Df); sDK = sqrtint(DK);
+if(sDK^2 != DK || sDf^2 != Df, error("disc(K) or disc(f) is not really a square"));
+ind = sDf / sDK;
+if(ind * sDK != sDf || ind^2 * DK != Df, error("index extraction failed"));
+print("  index [O_K : Z[theta]] = ", ind, "  (", #digits(ind), " digits)");
+print("  trial division of the index (primes < 10^6):");
+partial = ind; facsmall = List();
+{ forprime(q = 2, 10^6, while(partial % q == 0, listput(facsmall, q); partial = partial / q)); }
+print("    small factors: ", Vec(facsmall));
+print("    remaining part has ", #digits(partial), " digits");
+print("  NOTE: a complete factorization of poldisc(f) was attempted but not reached here");
+print("  (an interactive full-factorization run also did not finish within 15 minutes).  It is");
+print("  NOT needed: disc(K) is proven directly by nfdisc (round 4) and nfcertify, and the");
+print("  ramified primes are read off disc(K).  The remaining part of the index has ", #digits(partial), " digits.");
+print("  (the index's prime divisors outside disc(K) affect only the non-maximality of Z[theta],");
+print("   never the field invariants)");
+print();
+
+print("=== Part 4: a smaller generator (polredbest), verified ===");
+t0 = gettime();
+g = polredbest(f);
+print("  polredbest time = ", gettime(), " ms");
+print("  g = ", g);
+print("  degree = ", poldegree(g), "   irreducible = ", polisirreducible(g));
+print("  |Vec(g)| max has ", #digits(vecmax(apply(abs, Vec(g)))), " digits");
+samefield = (g == f);
+if(!samefield, samefield = (#nfisisom(f, g) > 0));
+if(!samefield, error("polredbest output is not isomorphic to K"));
+print("  polredbest returned f itself: ", g == f, "   same field verified: ", samefield);
+print("  disc(K) from nfdisc(g) (unconditional round-4) = ", nfdisc(g));
+if(nfdisc(g) != DK, error("disc of the reduced polynomial field differs"));
+rg = polrootsreal(g);
+print("  number of real roots of g: ", #rg);
+if(#rg > 0, print("  max |root| of g: ", vecmax(apply(abs, rg))));
+rf = polrootsreal(f);
+print("  max |root| of f: ", vecmax(apply(abs, rf)));
+print();
+print("ALL DISCRIMINANT COMPUTATIONS DONE (UNCONDITIONAL)");

@@ -1,0 +1,169 @@
+\\ 04-rabin-chain.gp
+\\
+\\ What:
+\\   The Rabin remainder chain and the explicit Bezout pair coefficients for the three
+\\   irreducible factors of f23 that need a kernel-checked irreducibility proof:
+\\     (q, degree, which) = (17, 23, 1), (73, 12, 1), (41, 11, 1).
+\\
+\\   For a monic g of degree d over F_q, Rabin's test certifies Irreducible g from
+\\     (i)   the remainder sequence r_k = X^(q^k) mod g, k = 0..d, with r_0 = X,
+\\           the recurrence r_{k+1} = (r_k)^q mod g, and r_d = X;
+\\     (ii)  gcd(g, r_1 - X) = 1, exhibited by a Bezout pair u*g + v*(r_1 - X) = 1.
+\\   This script PRINTS BOTH, as one-integer-per-line blocks, and ASSERTS each of them.
+\\   The predecessor 03-rabin-data.gp recorded (ii) but not the printed coefficients and
+\\   not (i); see lesson L133.
+\\
+\\   Output tags:
+\\     G <q> <d>             then d+1 coefficients of g ASCENDING 0..d
+\\     R <q> <d> <k>         then deg(r_k)+1 coefficients of r_k ASCENDING
+\\     BEZPAIR <q> <d>       then deg u, deg v, u ASCENDING, v ASCENDING
+\\     CHAIN <q> <d> OK      after r_d == X and the Bezout identity are asserted
+\\
+\\ Grounds: UNCONDITIONAL exact finite-field arithmetic (factormod, Mod, gcdext).
+\\ Transport: the factors agree with 02-certificate-data-for-lean.gp and 03-rabin-data.gp.
+\\
+\\ Implementation note (lesson L133): every loop here is at TOP LEVEL, outside any
+\\   function and outside any enclosing for().  A for() inside a GP function body does
+\\   not carry its loop-carried assignment back to the caller, which is what silently
+\\   broke the remainder sequence in 03.  The three (q,d) cases are therefore unrolled
+\\   by hand rather than looped over.
+
+default(parisize, 1G);
+default(parisizemax, "4G");
+default(debugmem, 0);
+setrand(1);
+x;
+y;
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+D = poldisc(f);
+
+chk(c, m) = if(!c, error(m));
+printcoeffs(p) = for(k = 0, poldegree(p), print(lift(polcoef(p, k))));
+
+red(p, qq) = lift(Mod(1,qq) * p);
+
+\\ the index of the `which`-th irreducible factor of f modulo qq having degree dtype
+facindex(qq, dtype, which) = {
+  my(fac = factormod(f, qq), res = 0, seen = 0);
+  for(j = 1, matsize(fac)[1],
+    if(res == 0 && poldegree(fac[j,1]) == dtype,
+      seen++;
+      if(seen == which, res = j)
+    )
+  );
+  res
+};
+
+\\ the monic reduction of that factor
+thefac(qq, dtype, which) = {
+  my(fac = factormod(f, qq), j = facindex(qq, dtype, which));
+  chk(j != 0, "requested factor not found");
+  my(h = lift(fac[j,1] * Mod(1,qq)));
+  red(h / pollead(h), qq)
+};
+
+\\ one Frobenius step p |-> p^qq mod gp, read out of the t_POLMOD
+frobstep(p, gp, qq) = red(lift(component(Mod(Mod(1,qq)*p, Mod(1,qq)*gp)^qq, 2)), qq);
+
+\\ Bezout pair for gcd(g, diff).
+\\ gcdext returns [u, v, d] with u*g + v*diff = d, and in this GP build d is already the
+\\ normalised constant 1 (verified: poldegree 0 and lift 1 for all three cases below), so no
+\\ scaling is needed.  The predecessor's "modular rational form" came from writing dd^-1,
+\\ which makes GP build the rational function 1/dd and print it symbolically; a scalar
+\\ integer scale is fine, but there is nothing to scale here.
+bezpair(g, diff, qq) = {
+  my(b = gcdext(red(g, qq), red(diff, qq)));
+  chk(#b == 3, "gcdext did not return three entries");
+  my(u = b[1], v = b[2], dd = b[3]);
+  chk(poldegree(dd) == 0, "third entry of gcdext is not the constant gcd");
+  chk(dd == 1, "gcdext gcd is not normalised to 1");
+  [red(u, qq), red(v, qq)]
+};
+
+print("=== Rabin chains ===");
+
+\\ ---------------- case (q, d) = (17, 23) ----------------
+q1 = 17; d1 = 23;
+chk(D % q1 != 0, "disc divisible by q1");
+g1 = thefac(q1, d1, 1);
+chk(poldegree(g1) == d1, "wrong g1 degree");
+chk(pollead(g1) == 1, "g1 not monic");
+print("G ", q1, " ", d1);
+printcoeffs(g1);
+r = y;
+print("R ", q1, " ", d1, " 0");
+printcoeffs(r);
+for(k = 1, d1, r = frobstep(r, g1, q1); print("R ", q1, " ", d1, " ", k); printcoeffs(r));
+chk(r == y, "remainder chain for (17,23) does not return to X");
+r1 = frobstep(y, g1, q1);
+chk(r1 != y, "r_1 equals the variable, gcd is not trivial");
+uv = bezpair(g1, red(r1 - y, q1), q1);
+chk(red(red(g1,q1)*red(uv[1],q1) + red(r1 - y, q1)*red(uv[2],q1), q1) == 1, "Bezout (17,23) fails");
+print("BEZPAIR ", q1, " ", d1);
+print(poldegree(uv[1]));
+print(poldegree(uv[2]));
+printcoeffs(uv[1]);
+printcoeffs(uv[2]);
+print("CHAIN ", q1, " ", d1, " OK");
+
+\\ ---------------- case (q, d) = (73, 12) ----------------
+q2 = 73; d2 = 12;
+chk(D % q2 != 0, "disc divisible by q2");
+g2 = thefac(q2, d2, 1);
+chk(poldegree(g2) == d2, "wrong g2 degree");
+chk(pollead(g2) == 1, "g2 not monic");
+print("G ", q2, " ", d2);
+printcoeffs(g2);
+r = y;
+print("R ", q2, " ", d2, " 0");
+printcoeffs(r);
+for(k = 1, d2, r = frobstep(r, g2, q2); print("R ", q2, " ", d2, " ", k); printcoeffs(r));
+chk(r == y, "remainder chain for (73,12) does not return to X");
+r1 = frobstep(y, g2, q2);
+chk(r1 != y, "r_1 equals the variable, gcd is not trivial");
+uv = bezpair(g2, red(r1 - y, q2), q2);
+chk(red(red(g2,q2)*red(uv[1],q2) + red(r1 - y, q2)*red(uv[2],q2), q2) == 1, "Bezout (73,12) fails");
+print("BEZPAIR ", q2, " ", d2);
+print(poldegree(uv[1]));
+print(poldegree(uv[2]));
+printcoeffs(uv[1]);
+printcoeffs(uv[2]);
+print("CHAIN ", q2, " ", d2, " OK");
+
+\\ ---------------- case (q, d) = (41, 11) ----------------
+q3 = 41; d3 = 11;
+chk(D % q3 != 0, "disc divisible by q3");
+g3 = thefac(q3, d3, 1);
+chk(poldegree(g3) == d3, "wrong g3 degree");
+chk(pollead(g3) == 1, "g3 not monic");
+print("G ", q3, " ", d3);
+printcoeffs(g3);
+r = y;
+print("R ", q3, " ", d3, " 0");
+printcoeffs(r);
+for(k = 1, d3, r = frobstep(r, g3, q3); print("R ", q3, " ", d3, " ", k); printcoeffs(r));
+chk(r == y, "remainder chain for (41,11) does not return to X");
+r1 = frobstep(y, g3, q3);
+chk(r1 != y, "r_1 equals the variable, gcd is not trivial");
+uv = bezpair(g3, red(r1 - y, q3), q3);
+chk(red(red(g3,q3)*red(uv[1],q3) + red(r1 - y, q3)*red(uv[2],q3), q3) == 1, "Bezout (41,11) fails");
+print("BEZPAIR ", q3, " ", d3);
+print(poldegree(uv[1]));
+print(poldegree(uv[2]));
+printcoeffs(uv[1]);
+printcoeffs(uv[2]);
+print("CHAIN ", q3, " ", d3, " OK");
+
+print("DONE");

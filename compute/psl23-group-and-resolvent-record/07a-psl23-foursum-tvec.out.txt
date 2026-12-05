@@ -1,0 +1,27 @@
+# script: compute/psl23-unconditional-cert/07a-psl23-foursum-tvec.jl
+# sha256: 6205cb035325567dad213d129b6a70bf51bf84698feb3d3549b3bacf89a94a66
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-27T19:49:59-05:00
+# seconds: 163.1
+# exit: 0
+# ---
+PHASE     0.2 s: polynomial defined
+PHASE     0.6 s: power sums done (s_1 = 3, s_2 = 63473845)
+PHASE     0.7 s: N! computed (38172 digits)
+PHASE     2.5 s: scaled series built
+PHASE     8.9 s: C2 = Z1*Z1 done
+PHASE    15.7 s: W = Z1*Z2 done
+PHASE    41.3 s: C4 = (Z1*Z1)^2 done
+PHASE    85.3 s: C3 = (Z1*Z2)*Z1 done
+PHASE   104.9 s: C2a = Z2^2 done
+PHASE   116.7 s: C2b = Z1*Z3 done
+  G combination pass done
+PHASE   135.5 s: G combined
+PHASE   147.3 s: t_m computed
+  exact closed-form checks t_0..t_4: true
+    t_2 = 97749723379 (expected 97749723379)
+    t_3 = 753003017697 (expected 753003017697)
+    t_4 = 2466541885662280091 (expected 2466541885662280091)
+PHASE   147.4 s: checks passed
+PHASE   150.4 s: tvec.txt saved
+DONE 07a

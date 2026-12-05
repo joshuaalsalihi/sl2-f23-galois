@@ -1,0 +1,200 @@
+# 07a-psl23-foursum-tvec.jl
+#
+# What:
+#   Stage 1 of the exact computation of the degree-10626 resolvent
+#       F(X) = prod_{4-subsets T} (X - sum(T))
+#   of the degree-24 polynomial f of compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp:
+#   computes the power sums t_m = sum_T sum(T)^m for m = 0..N (N = 10626) exactly,
+#   by the S_4 cycle-index identity
+#       e_4(exp(x_i z)) = (p_1^4 - 6 p_1^2 p_2 + 3 p_2^2 + 8 p_1 p_3 - 6 p_4)/24,
+#       p_j(z) = sum_m s_m j^m z^m/m!,
+#   scaling the coefficient of z^m by N!/m! so that all products become ordinary
+#   integer convolutions of the power sums s_m of the roots (no root approximation,
+#   no rational arithmetic).  The results t_m are saved to tvec.txt for stage 2
+#   (07b-psl23-foursum-newton.jl).
+#
+#   Checks (all against exact closed forms): t_0 = C(24,4) = 10626;
+#   t_1 = C(23,3) s_1;  t_2 = C(23,3) s_2 + 2 C(22,2) e_2;
+#   t_3 = C(23,3) s_3 + 3 C(22,2)(s_1 s_2 - s_3) + 126 e_3;
+#   t_4 = C(23,3) s_4 + 4 C(22,2)(s_1 s_3 - s_4) + 3 C(22,2)(s_2^2 - s_4)
+#         + 252 (e_2 s_2 - s_1 s_3 + s_4) + 24 e_4   (252 = 12*(24-3)),
+#   with e_1 = s_1, e_2 = (s_1^2 - s_2)/2, e_3 = (s_1^3 - 3 s_1 s_2 + 2 s_3)/6,
+#   e_4 = (s_1^4 - 6 s_1^2 s_2 + 3 s_2^2 + 8 s_1 s_3 - 6 s_4)/24.
+#
+#   Resumability/recording: if tvec.txt already exists and its entries pass the
+#   exact checks above, the script reuses it (printing so) instead of repeating
+#   the multi-hour convolutions; otherwise it recomputes everything and saves it.
+#   The two-stage split (07a, 07b) exists because of the running time of the
+#   exact convolutions on the shared machine.
+#
+# Grounds: UNCONDITIONAL (exact integer arithmetic, S_4 cycle index).
+
+using Oscar
+using Printf
+
+tstart = time()
+function phase(msg)
+    @printf("PHASE %7.1f s: %s\n", time() - tstart, msg)
+    flush(stdout)
+end
+
+N = 10626
+R, y = polynomial_ring(ZZ, "y")
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 +
+    15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 +
+    9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 -
+    19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 +
+    23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 -
+    15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 +
+    4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 -
+    778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 +
+    61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 -
+    1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y -
+    1004854847578073077040514069862155780231571628782661459360175650444200
+phase("polynomial defined")
+
+cf = [coeff(f, i) for i in 0:24]   # cf[i+1] = coeff of y^i
+
+function closed_form_checks(tv::Vector{ZZRingElem}, s::Vector{ZZRingElem})
+    e2 = (s[2]^2 - s[3]) / 2
+    e3 = (s[2]^3 - 3*s[2]*s[3] + 2*s[4]) / 6
+    e4 = (s[2]^4 - 6*s[2]^2*s[3] + 3*s[3]^2 + 8*s[2]*s[4] - 6*s[5]) / 24
+    c23 = binomial(ZZ(23), ZZ(3)); c22 = binomial(ZZ(22), ZZ(2))
+    t0 = ZZ(10626)
+    t1 = c23 * s[2]
+    t2 = c23 * s[3] + 2*c22*e2
+    t3 = c23 * s[4] + 3*c22*(s[2]*s[3] - s[4]) + 126*e3
+    t4 = c23 * s[5] + 4*c22*(s[2]*s[4] - s[5]) + 3*c22*(s[3]^2 - s[5]) +
+         252*(e2*s[3] - s[2]*s[4] + s[5]) + 24*e4
+    ok = (tv[1] == t0) && (tv[2] == t1) && (tv[3] == t2) && (tv[4] == t3) && (tv[5] == t4)
+    println("  exact closed-form checks t_0..t_4: ", ok)
+    println("    t_2 = ", tv[3], " (expected ", t2, ")")
+    println("    t_3 = ", tv[4], " (expected ", t3, ")")
+    println("    t_4 = ", tv[5], " (expected ", t4, ")")
+    return ok
+end
+
+# power sums s_0..s_N by Newton's identities (needed for the checks and the EGF)
+s = Vector{ZZRingElem}(undef, N + 1)
+s[1] = ZZ(24)
+tT = ZZ()
+acc = ZZ()
+for m in 1:N
+    zero!(acc)
+    kmax = min(m, 24)
+    if m <= 24
+        kmax = m - 1
+    end
+    for i2 in 1:kmax
+        mul!(tT, cf[24-i2+1], s[m-i2+1])
+        add!(acc, acc, tT)
+    end
+    if m <= 24
+        add!(acc, acc, m * cf[24-m+1])
+    end
+    s[m+1] = -acc
+end
+@assert s[2] == 3 && s[3] == 63473845
+phase("power sums done (s_1 = $(s[2]), s_2 = $(s[3]))")
+
+if isfile("tvec.txt")
+    tvec_cache = Vector{ZZRingElem}(undef, N + 1)
+    open("tvec.txt", "r") do io
+        for m in 0:N
+            tvec_cache[m+1] = parse(ZZRingElem, readline(io))
+        end
+    end
+    if closed_form_checks(tvec_cache, s)
+        println("  tvec.txt exists and passes all exact checks: reusing it")
+        println("DONE 07a (cached)")
+        exit(0)
+    else
+        println("  tvec.txt exists but FAILS the checks: recomputing from scratch")
+    end
+end
+
+# N! and the ratios N!/m!
+Nf = factorial(ZZ(N))
+Ratio = Vector{ZZRingElem}(undef, N + 1)
+Ratio[N+1] = ZZ(1)
+for m in (N-1):-1:0
+    Ratio[m+1] = Ratio[m+2] * (m + 1)
+end
+phase("N! computed ($(length(string(Nf))) digits)")
+
+# scaled integer series Z_j[m+1] = s_m * j^m * N!/m!
+Z1 = Vector{ZZRingElem}(undef, N + 1)
+Z2 = Vector{ZZRingElem}(undef, N + 1)
+Z3 = Vector{ZZRingElem}(undef, N + 1)
+Z4 = Vector{ZZRingElem}(undef, N + 1)
+for m in 0:N
+    base = s[m+1] * Ratio[m+1]
+    Z1[m+1] = base
+    Z2[m+1] = base * ZZ(2)^m
+    Z3[m+1] = base * ZZ(3)^m
+    Z4[m+1] = base * ZZ(4)^m
+end
+phase("scaled series built")
+
+function conv_trunc(A::Vector{ZZRingElem}, B::Vector{ZZRingElem}, Nn::Int)
+    # full FLINT fmpz_poly multiplication (Kronecker/FFT internally), then truncation
+    Rp, _xp = polynomial_ring(ZZ, "xp")
+    pA = Rp(A)
+    pB = Rp(B)
+    pC = pA * pB
+    return [coeff(pC, i) for i in 0:Nn]
+end
+
+C2 = conv_trunc(Z1, Z1, N)
+phase("C2 = Z1*Z1 done")
+W = conv_trunc(Z1, Z2, N)
+phase("W = Z1*Z2 done")
+C4 = conv_trunc(C2, C2, N)
+phase("C4 = (Z1*Z1)^2 done")
+C2 = nothing; GC.gc()
+C3 = conv_trunc(W, Z1, N)
+phase("C3 = (Z1*Z2)*Z1 done")
+W = nothing; GC.gc()
+C2a = conv_trunc(Z2, Z2, N)
+phase("C2a = Z2^2 done")
+Z2 = nothing; GC.gc()
+C2b = conv_trunc(Z1, Z3, N)
+phase("C2b = Z1*Z3 done")
+Z1 = nothing; Z3 = nothing; GC.gc()
+
+N1 = Nf; N2 = Nf^2; N3 = Nf^3; N4 = Nf^4
+# pre-combine without per-m scalar multiplications:
+# G = C4 - 6*N1*C3 + 3*N2*C2a + 8*N2*C2b - 6*N3*Z4  (coefficientwise)
+G = Vector{ZZRingElem}(undef, N + 1)
+w1 = 6*N1; w2 = 3*N2; w3 = 8*N2; w4 = 6*N3
+tT2 = ZZ()
+for m in 0:N
+    mul!(tT2, w1, C3[m+1]);   s1v = C4[m+1] - tT2
+    mul!(tT2, w2, C2a[m+1]);  s2v = s1v + tT2
+    mul!(tT2, w3, C2b[m+1]);  s3v = s2v + tT2
+    mul!(tT2, w4, Z4[m+1]);   G[m+1] = s3v - tT2
+end
+println("  G combination pass done")
+C4 = nothing; C3 = nothing; C2a = nothing; C2b = nothing; Z4 = nothing; GC.gc()
+phase("G combined")
+tvec = Vector{ZZRingElem}(undef, N + 1)
+fac = ZZ(1)
+for m in 0:N
+    if m >= 1
+        global fac = fac * m
+    end
+    tvec[m+1] = divexact(G[m+1] * fac, 24*N4)
+end
+G = nothing; GC.gc()
+phase("t_m computed")
+
+@assert closed_form_checks(tvec, s) "closed-form checks failed"
+phase("checks passed")
+
+open("tvec.txt", "w") do io
+    for m in 0:N
+        println(io, tvec[m+1])
+    end
+end
+phase("tvec.txt saved")
+println("DONE 07a")

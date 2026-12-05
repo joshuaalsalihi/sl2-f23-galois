@@ -1,0 +1,27 @@
+=== (a) maximal order and discriminant ===
+  disc(K) from this script = 112512124088966110749451341353877125075876519162632651056627413464462540232743755253993122150528868116497835159656450811435311428939945814574907834966213868448535754081415725056
+  matches the certified disc(K): 1
+  (round-4 nfdisc in script 01 proved disc(K); equality here proves this order is maximal)
+
+=== (b) factorization types of the ramified primes ===
+  q = 2: type = [[23, 1], [1, 1]]
+  q = 7: type = [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]]
+  q = 13: type = [[3, 2], [3, 2], [3, 2], [3, 2]]
+  q = 23: type = [[23, 1], [1, 1]]
+  q = 47: type = [[23, 1], [1, 1]]
+  q = 61: type = [[2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1], [2, 1]]
+  q = 113: type = [[4, 1], [4, 1], [4, 1], [4, 1], [4, 1], [4, 1]]
+  all types match the values of compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp
+
+=== (c) total reality ===
+  number of real roots (Sturm, exact) = 24
+  all roots inside (-4000, 4000] (Sturm) = 1
+  (this also gives the rigorous root bound |root| <= 4000 used in 08)
+
+=== (d) the local group of 7 is V_4: 7 splits completely in K(sqrt 7) ===
+  compositum polynomials: 1   degrees: [48]
+  disc(K(sqrt7)) = [2, 70; 7, 24; 13, 32; 23, 68; 47, 44; 61, 24; 113, 36]
+  type of 7 in K(sqrt7): [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]]   #primes = 12
+  => sqrt(7) lies in every completion K_P at P | 7: the local group D_7 is V_4 (not C_4)
+
+ALL LOCAL FIELD CROSS-CHECKS DONE (UNCONDITIONAL)

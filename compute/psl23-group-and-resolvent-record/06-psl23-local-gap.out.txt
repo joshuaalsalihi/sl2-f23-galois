@@ -1,0 +1,32 @@
+# script: compute/psl23-unconditional-cert/06-psl23-local-gap.jl
+# sha256: a1f7b23c8f26500e139e505c0b23093b69e34d981c73e219aec94ebf659c33fe
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-27T02:40:19-05:00
+# seconds: 34.5
+# exit: 0
+# ---
+
+SL(2,23) order 12144   PSL(2,23) order 6072
+conjugacy classes of subgroups of PSL(2,23): 23
+
+=== (1) every odd-order subgroup of PSL(2,23) lifts to SL(2,23) ===
+  odd-order classes checked: 5   all lift: true
+  => q = 23 and q = 47 (D = C_23) and q = 13 (2-part of I is trivial) are unobstructed
+
+=== (2) q = 7: zeta = +1 for every V_4, and the C_4 alternative is obstructed ===
+  V_4 classes: 2   configurations with zeta=+1: 12   with zeta=-1: 0
+  C_4 classes: 1   zeta for (I = C_2, g_s of order 4): -1  (obstructed alternative)
+
+=== (3) q = 61 (D = I = C_2) and q = 113 (D = I = C_4) with trivial Frobenius ===
+  cyclic order-2 classes (q = 61): 1   all zeta = +1: true
+  cyclic order-4 classes (q = 113): 1   all zeta = +1: true
+
+=== (4) bookkeeping: invariants ===
+  q = oo : L totally real (24 real roots, script 05(c)): inv = 0
+  q = 23, 47 : odd D: inv = 0   |  q = 13 : odd 2-part of I: inv = 0
+  q = 7 : D = V_4 (05(d)): inv = 0 for all configurations
+  q = 61, 113 : cyclic D = I, trivial Frobenius: inv = 0
+  q = 2 : forced by Brauer-Hasse-Noether reciprocity (even number of negative invariants)
+  => all local invariants vanish; the embedding problem has a proper solution.
+
+ALL LOCAL GROUP CROSS-CHECKS DONE (UNCONDITIONAL)

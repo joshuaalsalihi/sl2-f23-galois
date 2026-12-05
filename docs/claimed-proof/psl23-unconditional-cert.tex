@@ -1,0 +1,411 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage{igwriteup}
+\addbibresource{refs.bib}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\inv}{inv}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\fP}{\mathfrak{P}}
+
+\title{Unconditional certification of the totally real $\mathrm{PSL}(2,23)$ field and of the $\mathrm{SL}(2,\mathbb{Z}/23^n\mathbb{Z})$ tower over $\mathbb{Q}$}
+\approach{psl23-unconditional-cert}
+\checkoutid{deepseek-psl23-504a22}
+\supersedes{}
+\date{2026-11-27}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Approach A3 (\nolinkurl{sl2-1mod8-7mod8-criterion}) produced a candidate first realization of
+$\SL_2(\F_{23})$ over $\Q$ from a totally real degree-$24$ field $K$, conditioned on the LMFDB
+group label $24T7817$ of $K$'s defining polynomial and on the LMFDB ramified-prime list.  This
+checkpoint removes both dependencies and completes the hypotheses of the deformation theorem for
+the infinite congruence tower.  We prove unconditionally, by exact computations, that
+$\Gal(K/\Q) \cong \PSL_2(\F_{23})$ in its natural degree-$24$ action, using
+(i) a certified round-$4$ maximal order computation for $\disc(K) = 2^{22}7^{12}13^{16}23^{34}47^{22}61^{12}113^{18}$
+and $G \le A_{24}$,
+(ii) the exact degree-$10626$ resolvent of the sums of four roots, constructed without root
+approximation from the $S_4$ cycle index and factored over $\Z$,
+(iii) an independent direct enumeration of the resolvent modulo a split prime, and
+(iv) a cross-check of every local lifting step.  The conclusion is that the embedding obstruction
+class vanishes, $\SL_2(\F_{23})$ is realizable by a totally real field, and Ramakrishna's deformation
+theorem in the form used by \cite[Corollary 5.1]{Karabiyik2026} applies verbatim at $\ell = 23$:
+$\SL_2(\Z/23^n\Z)$ is a Galois group over $\Q$ for every $n \ge 1$, by nested totally real fields
+unramified outside a fixed finite set.  All group-theoretic and arithmetic inputs are either
+computed here (GAP, PARI/GP, OSCAR/FLINT) or cited from published sources.
+\end{abstract}
+
+\section{Context}
+
+Target A3 considers the central embedding problem for the non-split double cover
+$1 \to \{\pm I\} \to \SL_2(\F_\ell) \to \PSL_2(\F_\ell) \to 1$ over $\Q$.  For
+$\ell \equiv 3, 5 \pmod 8$ B\"oge's criterion \cite[Theorem 2.1]{Karabiyik2026} decides it from the
+local data of a totally real $\PSL_2(\F_\ell)$-field; for $\ell \equiv 1, 7 \pmod 8$ that criterion
+is unavailable, and \cite{Karabiyik2026} realizes $\SL_2(\F_{13})$ and $\SL_2(\F_{19})$ by explicit
+Hurwitz constructions.  The approach \nolinkurl{sl2-1mod8-7mod8-criterion} supplied an explicit
+local lifting criterion valid for all odd $\ell$ and applied it to the LMFDB totally real
+degree-$24$ field $K = \Q[y]/(f)$ with label
+\nolinkurl{24.24.112512124088966110749451341353877125075876519162632651056627413464462540232743755253993122150528868116497835159656450811435311428939945814574907834966213868448535754081415725056.1},
+proving all local invariants of the obstruction class vanish.  Two gaps remained, both of them
+LMFDB inputs rather than mathematical steps: the ramified-prime list used in the
+\nolinkurl{nfdisc} call, and the group label $24T7817 = \PSL_2(\F_{23})$.
+
+This checkpoint closes both gaps.  The group identification is proved unconditionally from the
+defining polynomial alone: the lower bound reproduces the candidate list
+$\{\PSL_2(\F_{23}), M_{24}, A_{24}\}$ from Frobenius cycle types and the classification of
+primitive groups of degree $24$, and an exact resolvent certificate rules out $M_{24}$ and $A_{24}$.
+The discriminant is certified by a round-$4$ maximal order computation, whose correctness does not
+depend on factoring the polynomial discriminant.  Finally, the hypotheses of the deformation
+theorem are verified for $\ell = 23$, giving the infinite tower $\SL_2(\Z/23^n\Z)$.
+
+\section{Results}
+
+Throughout, $f \in \Z[y]$ is the polynomial
+\begin{multline*}
+  f = y^{24} - 3 y^{23} - 31736918 y^{22} - 93193240 y^{21} + 397334588156280 y^{20}
+      + 15575077276599214 y^{19} \\
+    - 2565536329766517720794 y^{18} - 251942006168606045041056 y^{17}
+      + 9374462732627321011564454618 y^{16} + 1581961293959318386547524941312 y^{15} \\
+    - 19887739265602643898735549371605760 y^{14}
+      - 4777139427694499928985662670279284712 y^{13}
+      + 23983599687677260618277819709400953465084 y^{12} \\
+    + 7130079085153405316850773471693745326879740 y^{11}
+      - 15363765038032982180292909169739661946854828740 y^{10} \\
+    - 4792874537779029906965398727081898649453829343364 y^{9}
+      + 4770276793686236930134991338547402792833215311116220 y^{8} \\
+    + 1126989691927223119068999150551751904735368204640521880 y^{7}
+      - 778443170015202904490542420810692251677970498768803908952 y^{6} \\
+    - 80645596480030396143868404523621785015141210431088050067848 y^{5}
+      + 61147748026948165027990234826662216065665438288953733873093000 y^{4} \\
+    - 1583762691583196572616100936718848899247377998673590848492387840 y^{3}
+      - 1376061532465821834582120829507451852743664659993622369884616469216 y^{2} \\
+    + 119637890944300107302785419223439270020163993364235792284838875354040 y
+      - 1004854847578073077040514069862155780231571628782661459360175650444200,
+\end{multline*}
+the defining polynomial of the LMFDB field \cite{LMFDB} with label
+\nolinkurl{24.24.112...056.1} (abbreviated), and $K = \Q[y]/(f)$.
+
+\begin{theorem}[Unconditional discriminant and ramified primes; \computed{compute/psl23-unconditional-cert/01-psl23-disc.gp}]
+\label{thm:disc}
+$\disc(K) = 2^{22} \cdot 7^{12} \cdot 13^{16} \cdot 23^{34} \cdot 47^{22} \cdot 61^{12} \cdot 113^{18}$
+is a perfect square, and the ramified primes of $K$ are exactly $\{2, 7, 13, 23, 47, 61, 113\}$.
+No external prime list is used: the maximal order is computed by the round-$4$
+(Buchmann--Lenstra) algorithm of \texttt{nfdisc} and independently certified by
+\texttt{nfcertify}.
+\end{theorem}
+
+\begin{theorem}[Lower bound for the Galois group; \computed{compute/psl23-unconditional-cert/02-psl23-lower-bound.jl}]
+\label{thm:lower}
+$f$ is irreducible over $\Q$, and $\disc(f)$ is a perfect square, so $G = \Gal(f/\Q)$ is a
+transitive subgroup of $A_{24}$.  Among $400$ good primes (not dividing $\disc(f)$) the
+factorization types of $f$ exhibit the seven cycle types
+$1.23$, $2^{12}$, $3^{8}$, $4^{6}$, $6^{4}$, $1^{2}.11^{2}$, $12^{2}$
+(Frobenius elements of $G$).  Every transitive subgroup of $A_{24}$ containing all seven types is
+conjugate to one of $\PSL_2(\F_{23})$, $M_{24}$, $A_{24}$.
+\end{theorem}
+
+\begin{theorem}[Upper bound: the resolvent certificate; \computed{compute/psl23-unconditional-cert/08-psl23-resolvent-factor.jl}]
+\label{thm:upper}
+Let
+\[
+  F(X) \;=\; \prod_{1 \le i < j < k < l \le 24} \bigl(X - (r_i + r_j + r_k + r_l)\bigr)
+  \;\in\; \Z[X],
+\]
+the degree-$10626$ resolvent of the sums of four roots of $f$ (the $r_i$ are the roots of $f$ in a
+splitting field).  Then:
+\begin{enumerate}
+\item[(a)] $F$ is monic of degree $10626$ and squarefree ($F \bmod 100003$, $F \bmod 100019$,
+  $F \bmod 100043$ are squarefree; these primes exceed twice the maximal possible difference of two
+  four-sums, which is $2 \cdot 4 \cdot 4000$, so their squarefreeness is equivalent to the
+  squarefreeness of $F$ itself), so the $10626$ sums are pairwise distinct.
+\item[(b)] $F$ factors over $\Z$ into irreducible factors of degrees
+  $1518, 1518, 1518, 3036, 3036$, each with multiplicity one; the exact identity
+  $F = f_1 \cdot (F/f_1)$ is verified by division in $\Z[X]$ for an explicit irreducible $f_1$ of
+  degree $1518$.
+\item[(c)] Consequently $G$ preserves a proper nonempty subset of the $4$-subsets of roots (the
+  roots of the factor $f_1$ of degree $1518$): $G$ is intransitive on $4$-subsets.  Since $M_{24}$
+  and $A_{24}$ are transitive on $4$-subsets, $G \ne M_{24}$ and $G \ne A_{24}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[The group is $\PSL_2(\F_{23})$; \proved]
+\label{cor:group}
+$\Gal(K/\Q) \cong \PSL_2(\F_{23})$ in its natural degree-$24$ action (i.e.\ the action on
+$\PP^1(\F_{23})$), and $K$ is totally real.
+\end{corollary}
+
+\begin{proposition}[Cross-check with a heuristic Galois-group computation; \computed{compute/psl23-unconditional-cert/10-psl23-galois-group.jl}]
+\label{prop:routeA}
+OSCAR's Fieker--Kl\"uners \texttt{galois\_group} applied to $f$ returns a transitive permutation
+group of degree $24$ and order $6072$ (computation time about $75$ seconds, structure description \texttt{PSL(2,23)}), isomorphic to
+$\PSL(2,23)$ both by OSCAR's \texttt{is\_isomorphic} and by GAP's \texttt{IsomorphismGroups}, in
+agreement with Corollary~\ref{cor:group}.  This is a consistency check only (the algorithm chooses
+its invariants heuristically, cf.\ \nolinkurl{compute/README.md}); the certification is
+Theorem~\ref{thm:upper}.
+\end{proposition}
+
+\begin{theorem}[Local lifting; \computed{compute/psl23-unconditional-cert/06-psl23-local-gap.jl}]
+\label{thm:local}
+For the totally real $\PSL_2(\F_{23})$-extension $L$ of Corollary~\ref{cor:group}, the local
+invariants of the embedding obstruction class $\xi \in \Br(\Q)[2]$ vanish at every place:
+at $\infty$ since $L$ is totally real; at $q = 23, 47$ because $D_q = C_{23}$ has odd order (every
+odd-order subgroup of $\PSL_2(\F_{23})$ lifts to $\SL_2(\F_{23})$); at $q = 13$ because the
+$2$-part of the inertia is trivial; at $q = 7$ because the decomposition group is $V_4$ (not
+$C_4$), and for $V_4$ the criterion value is $+1$ for all configurations, while the $C_4$
+configuration has value $-1$; at $q = 61$ and $q = 113$ by the cyclic computations
+$\zeta = h_2^{1-61} = +I$ and $\zeta = h_2^{1-113} = +I$; and at $q = 2$ by Brauer--Hasse--Noether
+reciprocity.  Hence $\xi = 0$ and the embedding problem has a proper solution; by the quadratic
+twist argument \cite[Lemma 2.4]{Karabiyik2026} the fixed field $M$ of $\ker \rho$ can be chosen
+totally real with $\Gal(M/\Q) \cong \SL_2(\F_{23})$.
+\end{theorem}
+
+\begin{theorem}[The $\SL_2(\Z/23^n\Z)$ tower; \cited{Karabiyik2026}{Corollary 5.1 and its proof}]
+\label{thm:tower}
+There is a continuous surjection $\rho \colon \Gal_\Q \twoheadrightarrow \SL_2(\Z_{23})$, unramified
+outside a finite set of primes, whose reduction modulo $23$ cuts out $M$, and for which every
+complex conjugation lies in $\ker \rho$ (Ramakrishna's deformation theorem
+\cite[Corollary 1(a)]{Ramakrishna2002} with the surjectivity of the lift from
+\cite[Chapter IV, Lemma 3]{Serre1968}), in particular all the conjugation elements lie in the
+kernels modulo $23^n$.  Consequently, for every $n \ge 1$ the fixed field $M_n$ of
+$\ker(\rho \bmod 23^n)$ is totally real with
+$\Gal(M_n/\Q) \cong \SL_2(\Z/23^n\Z)$, the fields satisfy $M_n \subset M_{n+1}$, and all are
+unramified outside one fixed finite set.  In particular $\SL_2(\Z/23^n\Z)$ is a Galois group over
+$\Q$ for every $n \ge 1$.
+\end{theorem}
+
+\begin{remark}[Certificate interfaces; \proved]
+\label{rem:interfaces}
+The certificate data produced here matches the interfaces of the promoted modules
+\nolinkurl{InverseGalois.GaloisCertVerifier} and \nolinkurl{InverseGalois.CentralLiftingLean}:
+\begin{enumerate}
+\item the square discriminant of $f$ feeds
+  \lean{InverseGalois.rootAction_mem_alternatingGroup_iff_isSquare_discr} (Theorem~\ref{thm:lower});
+\item the factorization certificates modulo primes feed
+  \lean{InverseGalois.normalizedFactors_natDegree_eq_of_prod_factorization} and
+  \lean{InverseGalois.irreducible_map_rat_of_irreducible_map_zmod};
+\item the resolvent factorization $F = \prod f_i$ with the equivariant map
+  $T \mapsto r_i + r_j + r_k + r_l$ on $4$-subsets feeds exactly the orbit bridge
+  \lean{InverseGalois.orbitSizes_eq_map_natDegree_of_resolvent}, whose conclusion (the orbit-size
+  multiset $\{1518, 1518, 1518, 3036, 3036\}$ of $G$ on the $4$-subsets) is the
+  intransitivity witness of Theorem~\ref{thm:upper};
+\item the total reality of $K$ and the fixed field of the center of $\SL_2(\F_{23})$ feed
+  \lean{InverseGalois.isTotallyReal_of_centralLift} and
+  \lean{InverseGalois.fixedField_center_isTotallyReal} of \nolinkurl{InverseGalois.CentralLiftingLean},
+  which formalize the archimedean obstruction.
+\end{enumerate}
+A full Lean formalization still requires the exact polynomial identities (the coefficients of $F$
+and of the factors) as input data, as well as the number-field side of the local criterion.
+\end{remark}
+
+\section{Proofs}
+
+\paragraph{Theorem~\ref{thm:disc} (discriminant).}
+\texttt{nfdisc(T)} with no second argument computes the discriminant of the maximal order of
+$\Q[x]/(f)$ using the round-$4$ algorithm; this algorithm proves maximality from explicit bounds
+and does not require the factorization of $\disc(T)$ (in contrast to round $2$ with a supplied
+prime list).  The independent certification \texttt{nfcertify(nfinit(f))} returns the empty vector,
+which means that the order used by \texttt{nfinit} is certified to be maximal.  The result of
+\texttt{nfdisc} factors as $2^{22}7^{12}13^{16}23^{34}47^{22}61^{12}113^{18}$, a square; since the
+support of $\disc(K)$ is exactly the set of ramified primes, the assertion follows.  As a
+cross-check, \texttt{nfdisc([f, P])} with $P = \{2,7,13,23,47,61,113\}$ returns the same value.
+The polynomial discriminant $\disc(f) = \disc(K) \cdot [\cO_K : \Z[\theta]]^2$ has $1729$ digits and
+its full prime factorization (hence the index structure) is not needed for the unconditional
+statement: the script reports the small prime factors of the index
+$[\cO_K : \Z[\theta]]$ (of $777$ digits, with $2^{22} \cdot 5^{11} \cdot 7^8 \cdot 13^3
+\cdot 19^3 \cdot 37^2 \cdot 47^{11} \cdot 61^5$ among its factors and a remaining $718$-digit
+part that was not factored).
+Finally $\texttt{polredbest}(f) = f$, so the LMFDB polynomial is already reduced, with
+$\max_i |r_i| \le 4000$ (certified by an exact Sturm count in
+\nolinkurl{compute/psl23-unconditional-cert/05-psl23-local-crosscheck.gp}). \qedhere
+
+\paragraph{Theorem~\ref{thm:lower} (lower bound).}
+Irreducibility is decided by FLINT's exact factorization over $\Z$; the squareness of
+$\disc(f)$ is an exact integer test; for a monic separable $f$ the Galois group is contained in
+$A_{24}$ if and only if $\disc(f)$ is a square.  For $q \nmid \disc(f)$ the factorization type of
+$f \bmod q$ is the cycle type of a Frobenius element of $G$ (such $q$ is unramified and does not
+divide the index).  The seven occurring types are recorded in the script.  For the classification,
+let $G \le S_{24}$ be transitive with $23 \mid |G|$.  If $G$ were imprimitive with block size
+$b \mid 24$ then $|G|$ divides $(b!)^{24/b} \cdot (24/b)!$ with $b, 24/b \in \{2, \dots, 12\}$;
+since $23$ is prime and larger than both factors, $23 \nmid (b!)^{24/b}(24/b)!$, a contradiction,
+so $G$ is primitive.  GAP's primitive-groups library contains exactly five primitive groups of
+degree $24$: $M_{24}$, $\PSL_2(\F_{23})$, $\PGL_2(\F_{23}) = \PSL_2(\F_{23}).2$, $A_{24}$,
+$S_{24}$; the script exhibits each and verifies that all five contain all seven cycle types.
+The square discriminant excludes the two containing odd permutations
+($\PGL_2(\F_{23})$ and $S_{24}$).  Hence $G$ is conjugate to $\PSL_2(\F_{23})$, $M_{24}$ or
+$A_{24}$. \qedhere
+
+\paragraph{Theorem~\ref{thm:upper} (resolvent certificate).}
+\emph{Exact construction.}  Let $A(z) = \sum_m s_m z^m/m!$ with $s_m = \sum_i r_i^m$.  The cycle
+index of $S_4$ gives the exponential generating function of the four-fold sums:
+\[
+  \sum_{i<j<k<l} e^{(r_i+r_j+r_k+r_l)z}
+   = \frac{p_1(z)^4 - 6 p_1(z)^2 p_2(z) + 3 p_2(z)^2 + 8 p_1(z)p_3(z) - 6 p_4(z)}{24},
+  \qquad p_j(z) = A(jz).
+\]
+Writing $H(z) = \sum_m t_m z^m/m!$, this determines the power sums
+$t_m = \sum_{i<j<k<l} (r_i+r_j+r_k+r_l)^m$ of the sums.  Since the products on the right are
+products of exponential generating functions, the coefficients of
+$A(z)$ (i.e.\ $s_m/m!$) must be divided by the factorial.  The scripts avoid rational arithmetic
+by scaling the coefficient of $z^m$ by $N!/m!$ for $N = 10626$: all products then become ordinary
+convolutions of integer sequences up to a fixed power of $N!$, which is removed at the end by exact
+division.  No root approximation is involved: only the coefficients of $f$ enter, through the
+power sums $s_m$, themselves computed by Newton's identities.  The construction is split into two
+recorded computations (\nolinkurl{07a} computes the $t_m$ and stores them, \nolinkurl{07b} runs
+Newton's recursion and builds $F$) because of the running time of the exact convolutions; 07a
+carries the consistency checks $t_0 = 10626$, $t_1 = 5313$ and the exact closed forms
+$t_m = \binom{23}{3} s_m + \dots$ for $m = 2, 3, 4$ (see the script header for the displayed
+formulas), 07b rechecks $t_0$ and $t_1$ and validates $F$.
+\\
+\emph{Squarefreeness.}  $F \bmod p$ is squarefree for $p = 100003, 100019, 100043$.  Since the
+$10626$ four-sums are integers of absolute value at most $4 \cdot 4000 = 16000$ (the certified root
+bound of 05), two of them are congruent modulo such a prime $p$ (with $2p > 32000$) if and only if
+they are equal; hence squarefreeness modulo these primes is equivalent to squarefreeness of $F$
+over $\Z$, so the $10626$ sums are pairwise distinct and the map
+$T \mapsto \sum_{i \in T} r_i$ from $4$-subsets into the splitting field is injective.
+\\
+\emph{Factorization and stability.}  $F$ is a monic integer polynomial whose root multiset is
+$G$-stable (a $G$-equivariant image of the $G$-set of $4$-subsets).  Since $F$ is squarefree, its
+monic irreducible factors correspond bijectively to the orbits of $G$ on the $4$-subsets, and the
+factor degrees are the orbit sizes.  The factorization over $\Z$ (FLINT's implementation of van
+Hoeij's algorithm) has degree multiset $\{1518, 1518, 1518, 3036, 3036\}$, matching the orbit
+sizes of $\PSL_2(\F_{23})$ on $4$-subsets computed independently in GAP in
+\nolinkurl{compute/psl23-unconditional-cert/02-psl23-lower-bound.jl}.  In particular, for an
+irreducible factor $f_1$ of degree $1518$ the set of $4$-subsets $T$ with $\sum_{i \in T} r_i$
+equal to a root of $f_1$ is a $G$-stable subset of size $1518$: $G$ is intransitive on
+$4$-subsets.  Since $M_{24}$ is $5$-transitive and $A_{24}$ is $22$-transitive on $24$ points,
+both are transitive on $4$-subsets; therefore $G \not\cong M_{24}$ and $G \not\cong A_{24}$.
+The exact division $F = f_1 \cdot (F/f_1)$ is verified in $\Z[X]$.
+\\
+\emph{Independent check.}  In
+\nolinkurl{compute/psl23-unconditional-cert/09-psl23-foursum-check.jl} a prime $p$ with $f$ split
+completely mod $p$ is found (the script uses $p = 2147465473$), the $10626$ four-sums of the
+residues are enumerated and multiplied out by a product tree, and every coefficient of the result
+is compared with the corresponding coefficient of $F \bmod p$: they agree.  This verifies the
+values of $F$ without any symmetric-function machinery. \qedhere
+
+\paragraph{Corollary~\ref{cor:group}.}
+Immediate from Theorems~\ref{thm:lower} and \ref{thm:upper}: the lower bound leaves exactly three
+conjugacy candidates, the resolvent certificate excludes two, so $G$ is conjugate in $S_{24}$ to
+$\PSL_2(\F_{23})$ in a transitive degree-$24$ action.  Transitive degree-$24$ actions of
+$\PSL_2(\F_{23})$ are the natural action on $\PP^1(\F_{23})$, possibly composed with the outer
+automorphism of the group; all statements in this writeup (cycle types, orbit sizes, transitivity
+on $4$-subsets, local decomposition data) are invariant under relabeling of the roots and under
+group automorphisms, so the identification is unaffected by this ambiguity.  Total reality is the
+exact Sturm count $24$ of $f$. \qedhere
+
+\paragraph{Theorem~\ref{thm:local} (local lifting cross-check).}
+The archimedean place: a lift forces complex conjugation to map to an element of order dividing two
+in $\SL_2(\F_\ell)$, and the only such elements are $\pm I$, which are central; hence the fixed
+field of the projective representation is totally real (this is
+\nolinkurl{InverseGalois.isTotallyReal_of_centralLift}).  For an odd prime $q$ the local invariant
+of $\xi$ vanishes if and only if the local embedding problem lifts, and the criterion value
+$\zeta = h_\sigma h_2 h_\sigma^{-1} h_2^{-q} \in \{\pm I\}$ decides this
+(the local criterion of \nolinkurl{writeups/sl2-1mod8-7mod8-criterion/01-01-local-criterion},
+Theorem \texttt{thm:local}); only the $2$-part of the
+inertia matters, so odd inertia gives $\zeta = +1$ automatically.  The script
+\nolinkurl{06-psl23-local-gap.jl} recomputes every case independently of the enumeration used in
+A3: for the five conjugacy classes of odd-order subgroups of $\PSL_2(\F_{23})$ the preimage in
+$\SL_2(\F_{23})$ has a complement (Schur--Zassenhaus), decisive for $q = 23, 47$ (with
+$D_q = C_{23}$ from the types of Theorem~\ref{thm:disc}, recomputed in
+\nolinkurl{05-psl23-local-crosscheck.gp}) and for $q = 13$ (trivial $2$-part of the inertia, from
+the type $(3,2)^4$).  At $q = 7$ the local group is $V_4$: the type $(2,2)^6$ admits only
+$(I,D) = (C_2, V_4)$ or $(C_2, C_4)$ (the other conceivable pairs are excluded by the type or by
+the cyclicity of the tame inertia), and $7$ splitting completely in $K(\sqrt 7)$ (twelve primes of
+type $(2,2)$ in the degree-$48$ compositum) puts $\sqrt 7$ into every completion $K_{\fP}$, which
+is impossible for a cyclic $C_4$ with its unramified quadratic subfield.  For every $V_4$ the
+preimage is the quaternion group $Q_8$, in which the commutator of two generators is the unique
+involution; this gives $\zeta = +I$ for all $12$ configurations, while the $C_4$ alternative gives
+$\zeta = -I$ with $I = C_2$.  At $q = 61$ the decomposition group is $C_2 = I$ with trivial
+Frobenius, so $\zeta = h_2^{1-61} = (h_2^2)^{-30} = +I$; at $q = 113$ it is $C_4 = I$ with trivial
+Frobenius, so $\zeta = h_2^{1-113} = (h_2^4)^{-28} = +I$; both are verified for all conjugacy
+classes of such subgroups.  Since every local invariant at an odd prime vanishes and the
+archimedean invariant is $+1$, the reciprocity sum $\sum_v \inv_v(\xi) = 0$ forces
+$\inv_2(\xi) = 0$; injectivity of the Brauer--Hasse--Noether map gives $\xi = 0$.  The properness
+of the solution and the quadratic twist are \cite[Lemma 2.4]{Karabiyik2026}. \qedhere
+
+\paragraph{Theorem~\ref{thm:tower} (deformation tower).}
+We verify the hypotheses of \cite[Corollary 5.1 and its proof]{Karabiyik2026} at $\ell = 23$:
+\begin{enumerate}
+\item \emph{Ramakrishna's theorem} \cite[Corollary 1(a)]{Ramakrishna2002}: for a finite field $k$
+  of characteristic at least $7$, every surjection $\Gal_\Q \twoheadrightarrow \SL_2(k)$ admits a
+  deformation to $\SL_2(W(k))$ unramified outside a finite set; no parity hypothesis on the
+  residual representation is imposed.  Here $k = \F_{23}$, of characteristic $23 \ge 7$.
+\item \emph{Total reality of the residual field}: Theorem~\ref{thm:local} provides the proper
+  solution with totally real fixed field $M$, so the residual representation
+  $\overline\rho \colon \Gal_\Q \twoheadrightarrow \SL_2(\F_{23})$ satisfies
+  $\overline\rho(c) = I$ for every complex conjugation $c$.
+\item \emph{Surjectivity of the deformation}: the deformation
+  $\rho \colon \Gal_\Q \to \SL_2(\Z_{23})$ of $\overline\rho$ has image that surjects onto
+  $\SL_2(\F_{23})$; since $\SL_2(\Z_{23})$ (and in fact any closed subgroup of
+  $\SL_2(\Z_\ell)$ mapping onto $\SL_2(\F_\ell)$ for $\ell \ge 5$) is generated by the kernel of
+  reduction, $\rho$ is surjective \cite[Chapter IV, Lemma 3]{Serre1968}.
+\item \emph{Complex conjugations die}: $\rho(c) \equiv \overline\rho(c) = I$ modulo $23$, while
+  $c^2 = 1$ gives $\rho(c)^2 = I$; from $(\rho(c) - I)(\rho(c) + I) = 0$ and the invertibility of
+  $\rho(c) + I$ (it is $\equiv 2I$ mod $23$) we get $\rho(c) = I$.
+\end{enumerate}
+The kernels $\ker(\rho \bmod 23^n)$ form a decreasing chain with quotients
+$\SL_2(\Z/23^n\Z)$, so the fixed fields $M_n$ are nested, totally real, with the stated Galois
+groups, and they are unramified outside the finite ramification set of $\rho$. \qedhere
+
+\paragraph{Remark~\ref{rem:interfaces}.}
+The four items are formal-interface identifications: (1) and (2) are the input shapes of the
+mod-$p$ certificate lemmas in \nolinkurl{InverseGalois.GaloisCertVerifier}, whose hypotheses are
+``$f$ monic separable with square discriminant'' and ``explicit monic irreducible factorization of
+$f \bmod p$''; (3) is the orbit bridge, whose hypothesis $\prod_i q_i = \prod_t (X - C(s t))$ is
+exactly the identity $F = \prod_i f_i$ with $s(T) = \sum_{i \in T} r_i$ and $T$ the $4$-subsets,
+its injectivity hypothesis is squarefreeness of $F$, and whose conclusion (the orbit-size multiset
+equals the factor-degree multiset) is the intransitivity witness; (4) are the two totally-real
+statements of \nolinkurl{InverseGalois.CentralLiftingLean}.  The data computed in this checkpoint
+(f, its discriminant, the mod-$p$ factorizations, $F$ and its factors, and the total reality) are
+therefore exactly the certificate that a future Lean formalization would consume, with the
+polynomial identities as explicit input. \qedhere
+
+\section{Failed attempts and obstructions}
+
+\begin{itemize}
+\item \emph{Factoring the polynomial discriminant.}  $\disc(f)$ has $1729$ digits and did not
+  factor within $15$ minutes of PARI's factorization; this is not needed, because the round-$4$
+  maximal-order algorithm proves the ramified-prime set directly.  The index
+  $[\cO_K : \Z[\theta]] = \sqrt{\disc(f)/\disc(K)}$ has $776$ digits and is only partially
+  factored; it is irrelevant to any claim here (the ramification data is read off $\disc(K)$).
+\item \emph{The factorial-free ``star'' transform.}  A first attempt replaced the exponential
+  generating functions $A(jz) = \sum s_m j^m z^m/m!$ by their ``star'' series
+  $\sum s_m j^m z^m$ in the cycle-index identity.  This is invalid: products of exponential
+  generating functions correspond to binomial convolutions, not to ordinary products of the star
+  series (only the coefficientwise substitution $j$ survives).  The correct coefficient of
+  $z^m$ then deviates from degree $2$ onwards.  The scripts use the true divided series with the
+  $N!/m!$ scaling instead, and check $t_0, t_1, t_2$ against exact closed forms.
+\item \emph{The oriented-triple resolvent.}  The conceptually smallest separating object is the
+  action of $G$ on oriented triples: $\PSL_2(\F_{23})$ has two orbits of size $2024$ there
+  (since the stabilizer of an unordered triple is $A_3$ for $23 \equiv 3 \pmod 4$), while $M_{24}$
+  and $A_{24}$ are transitive; the certificate would be a rational factor of degree $2024$ of
+  $\prod_\tau (X - \Delta_\tau)$.  Its construction requires the values
+  $\Delta_{ijk} = (r_i - r_j)(r_j - r_k)(r_k - r_i)$, i.e.\ square roots of the triple
+  discriminants, for which no cycle-index formula is available; moreover its coefficient
+  magnitudes exceed those of the four-sum resolvent.  The four-subset resolvent used in
+  Theorem~\ref{thm:upper} has degree $10626$ but its exact construction is elementary.
+\item \emph{Memory-bounded exact resolvent computations.}  Computing $F$ through PARI's power-series
+  arithmetic (with the true divided series) exceeded the available memory on the shared machine
+  (the series multiplication materializes series with tens of thousands of digit-sized
+  coefficients).  The shipped computation implements the convolutions coefficientwise with
+  in-place FLINT arithmetic, keeping the peak memory at a few gigabytes.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}
+\item Formalize the resolvent certificate in Lean: the polynomial $F$ and its factors as explicit
+  integer data, the division identity, squarefreeness, and the orbit-bridge application, to obtain
+  \nolinkurl{InverseGalois.IsRealizable} instances through the promoted modules.
+\item Construct an explicit defining polynomial of the $\SL_2(\F_{23})$-field (Crespo's method, as
+  in \cite[Remark 1.4]{Karabiyik2026}) and of the totally real quadratic twist.
+\item Extend the unconditional certification to other fields appearing in the $\ell \equiv 1, 7
+  \pmod 8$ program, in particular the $S_4$-stem and $4$-point Hurwitz candidates at $\ell = 17$.
+\item Record in \nolinkurl{LESSONS.md} the binomial-convolution pitfall of the ``star'' transform and
+  the PARI memory trap, which cost substantial time in this session.
+\end{enumerate}
+
+\printbibliography
+\end{document}

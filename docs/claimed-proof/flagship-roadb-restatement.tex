@@ -1,0 +1,684 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage{igwriteup}
+\addbibresource{refs.bib}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\inv}{inv}
+\setlength{\emergencystretch}{3em}
+
+\title{The $\SL_2(\F_{23})$ flagship results under the Road B standard: a kernel-verified, literature-cited and certificate-carrying restatement}
+\approach{flagship-roadb-paper}
+\checkoutid{glm-roadb-1f84cd}
+\supersedes{}
+\date{2026-12-01}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document restates the twenty-six theorem-like statements of the flagship
+checkpoint \cite{FlagshipPaper} in the Road B verification standard of 1~December~2026,
+under which only a kernel-checked declaration or a precise literature citation makes a
+statement a result.
+It is a presentation, not a new proof: the frozen flagship paper remains the
+mathematical record, every result below was established there or in the source
+checkpoints it cites, and nothing here supersedes them.
+The restatement is possible because the project library has grown since the
+inventory \cite{InventoryWriteup}: the finite core of the mod-$16$ trichotomy is now the
+promoted module \nolinkurl{InverseGalois.TrichotomyFinite}, the polynomial-data layer of
+the degree-$24$ certificate is the promoted module
+\nolinkurl{InverseGalois.Psl23KernelCertificate}, and the arithmetic of the unit groups
+$(\Z/k)^\times$ is promoted in \nolinkurl{InverseGalois.UnitsTwoTorsionPublic}.
+The resulting census of the twenty-six statements is: four are kernel-verified in full,
+four are kernel-verified in a stated finite or shape core with the remaining inputs
+declared, five are proved in the literature at a named location, eleven are certified by
+recorded exact computation and stated as conjectures pending formalization, and two are
+stated as conjectures without a certificate of their own because their inputs are named
+open steps.
+Two facts are stated plainly and are the point of the document.
+First, no realization of $\SL_2(\F_p)$ or of $\PSL_2(\F_p)$ for any prime $p \ge 13$ is
+kernel-verified: the only realization statements with a kernel-checked proof are the
+classical families of the library (symmetric, abelian, small classical, affine and
+wreath families, closures, and the Hilbert bridge), and the degree-$24$ chain that
+certifies $\PSL_2(\F_{23})$ over $\Q$ rests on recorded computation at every step.
+Second, the upper bound of that chain is now kernel-feasible by a specific route: the
+separator decision table \cite{SepScopeWriteup} proves that no invariant of the
+$24$-point action below the degree-$10626$ four-sum resolvent separates
+$\PSL_2(\F_{23})$ from $M_{24}$ and $A_{24}$, so the kernel route is the
+degree-$1518$ factor certified by modular factorization and CRT reconstruction,
+not a smaller separator and not a transcription of the $200$~MB resolvent.
+\end{abstract}
+
+\section{Context}
+
+\subsection{The frozen record and this document}
+The inverse Galois problem over $\Q$ asks whether every finite group occurs as a Galois
+group over $\Q$~\cite{Wittenberg}.
+The flagship checkpoint \cite{FlagshipPaper} consolidated the project's
+$\SL_2(\F_{23})$ work: a totally real realization of $\SL_2(\F_{23})$ over $\Q$ by an
+explicit local lifting criterion, the congruence tower $\SL_2(\Z/23^n\Z)$, and the
+supporting theory (the archimedean obstruction, the mod-$16$ trichotomy, the wild-prime
+law).
+Its mathematics was reviewed and agreed (review R75), and the paper is frozen; it is
+the record and is not edited here.
+On the same day the project adopted the Road B verification standard, under which only
+two tags make a theorem-like statement a result: a kernel-checked declaration in the
+promoted library or a literature citation at a precise location, while claims carried
+by recorded computation are stated as conjectures with the computation attached as a
+certificate.
+This document is the Road B-conforming presentation of the same twenty-six statements.
+It does not claim any result the frozen paper does not contain; where the presentation
+is sharper than the paper, the reason is always that the library grew in the meantime,
+never that a new proof is offered.
+
+\subsection{What the library verifies, and the standard's meaning}
+The promoted library \texttt{InverseGalois} consists of promoted modules whose every
+declaration passed the promotion audit: the build succeeds and the axioms are exactly
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with no
+\texttt{sorry} and no \texttt{native\_decide}.
+A tag in this document names declarations that exist in the built library with those
+axioms; the checker of this document re- verifies every named declaration at check
+time.
+Two warnings from the Road B standard are recorded here because they shape the wording
+below.
+A kernel-checked tag guarantees that the named declarations exist and are axiom-clean;
+it does not guarantee that the displayed statement equals the Lean statement, so every
+display below was written against the actual declaration, and the differences (for
+example in bundling and universe form) are said so in the arguments section.
+And a conjecture with a recorded certificate is an exact, reproducible computer-algebra
+claim whose script, hash and exit status are checked mechanically, but it is not
+kernel-checked; it is a plan for a formal proof.
+
+\subsection{The three statements that moved since the inventory}
+The inventory \cite{InventoryWriteup} classified the twenty-six statements into four
+ALREADY-LEAN, one FORMALIZABLE-NOW, seven CITE and fourteen CONJECTURE.
+Three classifications have moved because of promotions completed after the inventory,
+and the restatement uses the modules where they actually support a statement.
+First, the degree-$24$ polynomial data of the upper bound is now promoted:
+\nolinkurl{InverseGalois.Psl23KernelCertificate} contains the polynomial as explicit
+integer data, its shape lemmas, and the abstract two-prime subset-sum irreducibility
+theorem that replaces the impossible mod-$p$ irreducibility certificate at degree
+$24$.
+An independent module review found that the module's own header overstates its
+delivery, so this document states exactly what the module kernel-checks: the shape
+layer and the abstract scaffold, not the resolvent certificate itself.
+Second, the finite core of the mod-$16$ trichotomy is now promoted:
+\nolinkurl{InverseGalois.TrichotomyFinite} kernel-checks the coset fixed-point formula
+with its conjugation-fiber computation, the arithmetic half of the $S_4$-coset closed
+form for every prime in the two congruence classes and not only the tested ones, the
+orbit step of case (C), and the arithmetic content of the $q=2$ two-structure.
+Third, the arithmetic of $(\Z/k)^\times$ is promoted in
+\nolinkurl{InverseGalois.UnitsTwoTorsionPublic} (the sharp criterion
+$\varphi(k) \le 2 \iff k \in \{1,2,3,4,6\}$).
+That arithmetic supports the semisimple rationality criterion of the Shih-wall
+checkpoint \cite{ShihWallWriteup}, where it is already used; it attaches to none of the
+twenty-six flagship statements directly, so it is recorded here as available
+infrastructure and not forced onto a statement it does not carry.
+
+\section{Results}
+
+The twenty-six statements are presented in the frozen paper's order and under its
+labels, so the mapping is one-to-one.
+Each carries exactly its bucket: a kernel-checked tag, a literature citation, or a
+conjecture with its recorded certificate.
+
+\subsection{The lifting problem and the local criterion}
+
+\begin{theorem}[Local criterion; \cited{A3Criterion}{Theorem 2.1}]
+\label{thm:local}
+Let $L_{\mathfrak q}/\Q_q$ be a finite Galois extension whose Galois group, embedded
+into $\PSL_2(\F_\ell)$, is a decomposition group $D$ with inertia image $I(D)$ and
+Frobenius element $g_\sigma$, let $g_2$ generate the $2$-Sylow of $I(D)$, and let
+$h_2, h_\sigma \in \SL_2(\F_\ell)$ be lifts.
+Then $\zeta(g_2,g_\sigma) = h_\sigma h_2 h_\sigma^{-1} h_2^{-q}$ is a well-defined
+element of $\{\pm I\}$ (at a tame prime also on the whole Frobenius coset), and the
+local invariant of the obstruction class $\xi$ at $q$ vanishes if and only if
+$\zeta = +1$; in particular $\inv_q(\xi) = 0$ whenever $|I(D)|$ is odd.
+\end{theorem}
+
+\begin{theorem}[Global criterion; \cited{A3Criterion}{Theorem 2.2}]
+\label{thm:global}
+Assume in addition that $L$ is totally real.
+Then the embedding problem attached to $L$ and the central extension
+$1 \to \{\pm I\} \to \SL_2(\F_\ell) \to \PSL_2(\F_\ell) \to 1$ has a proper solution
+if and only if $\zeta = +1$ at every ramified odd prime $q$.
+The prime $q=2$ needs no separate check (its invariant is forced to vanish by
+reciprocity), and the fixed field of the solution can be chosen totally real.
+\end{theorem}
+
+\begin{theorem}[Archimedean obstruction; \lean{InverseGalois.SL2_sq_eq_one, InverseGalois.SL2_mem_center_of_sq_eq_one, InverseGalois.map_sq_eq_one_eq_one_or_neg_one, InverseGalois.map_eq_one_of_sq_eq_one_of_comp_mk'}]
+\label{thm:arch}
+Let $F$ be a field with $2 \ne 0$.
+\begin{enumerate}
+\item[(a)] If $g \in \SL_2(F)$ satisfies $g \cdot g = 1$ then $g = 1$ or $g = -1$;
+in particular $\SL_2(F)$ has a unique involution and it is central.
+\item[(b)] For any group $G$ and any homomorphism $\psi \colon G \to \SL_2(F)$, every
+$x \in G$ with $x \cdot x = 1$ satisfies $\psi(x) = 1$ or $\psi(x) = -1$.
+\item[(c)] If $\varphi \colon G \to \PSL_2(F)$ factors through a homomorphism
+$\psi \colon G \to \SL_2(F)$, then $\varphi(x) = 1$ for every $x$ with
+$x \cdot x = 1$.
+\end{enumerate}
+Consequently a projective field admitting a compatible central lift is totally real;
+the packaged forms \nolinkurl{InverseGalois.isTotallyReal_of_centralLift} and
+\nolinkurl{InverseGalois.fixedField_center_isTotallyReal} are also promoted.
+\end{theorem}
+
+\begin{theorem}[B\"oge's criterion; \cited{Boge1990}{Satz 1, p.~153}]
+\label{thm:boge}
+Let $\ell \equiv 3$ or $5 \pmod 8$ and let $L/\Q$ be a Galois extension with
+$\Gal(L/\Q) \cong \PSL_2(\F_\ell)$.
+The embedding problem attached to $L$ and the central extension has a proper solution
+if and only if $L$ is totally real and, for every odd prime $q$ with even ramification
+index $e(q)$, the residue degree satisfies $f(q)$ odd $\iff q \equiv 1 \pmod 4$.
+\end{theorem}
+
+\begin{conjecture}[B\"oge cross-check; Certificate:
+\computed{compute/sl2-1mod8-7mod8-criterion/01-local-criterion.jl}]
+\label{prop:boege}
+For $\ell \in \{11,13,19\}$ all local data compatible with a tame decomposition group
+of $\PSL_2(\F_\ell)$ were enumerated ($78$, $96$ and $182$ rows) with the criterion
+value of Theorem~\ref{thm:local}, and the criterion coincides with B\"oge's condition
+in every row.
+For $\ell = 7, 17, 23$ the same formula fails in $8$, $36$ and $60$ rows, the
+quantitative form of the $\ell \equiv 1, 7 \pmod 8$ barrier.
+\end{conjecture}
+
+\begin{conjecture}[Trace-form cross-check at $\ell = 7$; Certificate:
+\computed{compute/sl2-1mod8-7mod8-criterion/07-psl7-traceform-crosscheck.jl}]
+\label{prop:lf7}
+For six totally real degree-$7$ fields with group $7T5 = \PSL_2(\F_7)$ from the LMFDB,
+the Hasse--Witt invariant of the trace form, computed by exact rational diagonalization
+and Hilbert symbols, equals the criterion value of the actual local group at every odd
+ramified prime, the candidate set for each observed factorization type is a singleton,
+the real-place invariant is $+1$, and the number of negative local invariants is even.
+\end{conjecture}
+
+\subsection{The mod-\texorpdfstring{$16$}{16} trichotomy and the wild-prime law}
+
+\begin{theorem}[The coset fixed-point formula, kernel-checked core;
+\lean{InverseGalois.card_mul_index_sub_fixedBy, InverseGalois.card_conj_preimage_eq}]
+\label{thm:fixcore}
+Let $G$ be a finite group, $t$ an involution, $H \le G$ a subgroup, and $n$ the
+number of involutions of $G$ lying in $H$, all assumed $G$-conjugate to $t$.
+Then the fibers of $g \mapsto g^{-1} t g$ over the involutions of $H$ are cosets of
+the centralizer, and the transposition bookkeeping on $G/H$ holds in the
+division-free form
+\[
+  |H| \cdot \bigl([G:H] - \mathrm{fix}(t)\bigr)
+  = |H| \cdot [G:H] - |C_G(t)| \cdot n .
+\]
+\end{theorem}
+
+\begin{theorem}[The orbit step of case (C), kernel-checked core;
+\lean{InverseGalois.orbit_pointwise_fixed_of_card_le_four, InverseGalois.orbit_no_two_cycles}]
+\label{thm:orbitcore}
+Let $P \le G$ be a subgroup, $z \in P$ a central involution of $P$ lying in every
+subgroup of $P$ of index at most $4$, and $X$ a $G$-set.
+Then every $P$-orbit of cardinality at most $4$ is fixed pointwise by $z$, and $z$ has
+no $2$-cycle on such an orbit.
+\end{theorem}
+
+\begin{theorem}[$S_4$-coset closed form, arithmetic half;
+\lean{InverseGalois.s4_closed_form_mod_four, InverseGalois.s4_closed_form_mod_four_nine}]
+\label{prop:s4lean}
+For every positive integer $\ell$ with $\ell \equiv 7 \pmod{16}$,
+$\frac{(\ell+1)(\ell^2-\ell-18)}{96} \equiv 2 \pmod 4$, and for every positive
+integer $\ell$ with $\ell \equiv 9 \pmod{16}$,
+$\frac{(\ell-1)(\ell^2+\ell-18)}{96} \equiv 2 \pmod 4$.
+In particular both fractions are integers with $2$-adic valuation $1$, for every
+integer in the two classes and not only for primes.
+\end{theorem}
+
+\begin{theorem}[The mod-$16$ trichotomy; \cited{TrichotomyWriteup}{Theorem 3.1}]
+\label{thm:trichotomy}
+Let $\ell \ge 5$ be prime and $G = \PSL_2(\F_\ell)$, with the Sylow $2$-subgroup
+classified by Dickson \cite[Ch.~XII]{Dickson1901}.
+\begin{enumerate}
+\item[(A)] If $\ell \equiv 3, 5 \pmod 8$, the natural action on $\PP^1(\F_\ell)$ has
+$n_2 \equiv 2 \pmod 4$.
+\item[(B)] If $\ell \equiv 7, 9 \pmod{16}$, the natural action has
+$n_2 \equiv 0 \pmod 4$, but the $S_4$-coset action of odd index
+$m = \ell(\ell^2-1)/48$ has $n_2 \equiv 2 \pmod 4$.
+\item[(C)] If $\ell \equiv \pm 1 \pmod{16}$, then for every subgroup $H \le G$ the
+coset action has $n_2 \equiv 0 \pmod 4$, so no transitive permutation representation
+of $G$, of any degree, detects the central double cover by a trace form.
+\end{enumerate}
+The kernel-checked core of this theorem is Theorems~\ref{thm:fixcore},
+\ref{thm:orbitcore} and~\ref{prop:s4lean}; the $\PSL_2(\F_\ell)$-specific inputs that
+remain outside the library are named in the arguments section.
+\end{theorem}
+
+\begin{theorem}[Dihedral specialization;
+\lean{InverseGalois.dihedral_central_involution_mem_of_index_le_four}]
+\label{thm:dihedral}
+Let $m \ge 3$ and let $K \le \mathrm{DihedralGroup}(2^m)$ have index at most $4$.
+Then $K$ contains the central half-rotation $r(2^{m-1})$.
+\end{theorem}
+
+\begin{theorem}[Fixed-point formula, additive form;
+\lean{InverseGalois.involution_card_eq_fixedPoints_add_two_mul_cycleType_card}]
+\label{thm:fixadd}
+Let $\sigma$ be an involution acting on a finite type $\alpha$, with $m = |\alpha|$,
+$\mathrm{fix} = |\{x : \sigma x = x\}|$ and $n_2$ the number of $2$-cycles.
+Then $m = \mathrm{fix} + 2 n_2$.
+\end{theorem}
+
+\begin{corollary}[Fixed-point formula, division form;
+\lean{InverseGalois.involution_cycleType_card_eq}]
+\label{thm:fix}
+With the notation of Theorem~\ref{thm:fixadd}, $n_2 = (m - \mathrm{fix})/2$.
+\end{corollary}
+
+\begin{conjecture}[Exhaustive census, $\ell \le 37$; Certificate:
+\computed{compute/sl2-lifting-structure/01-mod16-trichotomy.jl}]
+\label{prop:trichotomy-comp}
+For each $\ell \in \{5,7,11,13,17,19,23,29,31,37\}$ every conjugacy class of
+subgroups of $\PSL_2(\F_\ell)$ was enumerated and $n_2$ computed by the fixed-point
+formula.
+At $\ell = 17$ and $\ell = 31$ no action has $n_2 \equiv 2 \pmod 4$; at $\ell = 7, 23$
+the $S_4$-coset action gives $n_2 = 2, 122$; at $\ell = 5, 11, 13, 19, 29, 37$ the
+natural action gives $n_2 \equiv 2 \pmod 4$; and the Schur multiplier is $[2]$ in
+every case.
+\end{conjecture}
+
+\begin{conjecture}[$S_4$ at $41$, arithmetic to $400$; Certificate:
+\computed{compute/sl2-lifting-structure/02-s4-closedform-and-mod16-arithmetic.jl}]
+\label{prop:trichotomy-arith}
+At $\ell = 41$ the $S_4$-coset action has $m = 1435$, $\mathrm{fix} = 15$ and
+$n_2 = 710 \equiv 2 \pmod 4$.
+The closed form of Theorem~\ref{prop:s4lean} is an integer $\equiv 2 \pmod 4$ for all
+$17$ primes $\ell \equiv 7, 9 \pmod{16}$ up to $400$; the natural action has
+$n_2 \equiv 0 \pmod 4$ for all $18$ primes $\ell \equiv \pm 1 \pmod{16}$ up to $400$,
+and $n_2 \equiv 2 \pmod 4$ for all $41$ primes $\ell \equiv 3, 5 \pmod 8$ up to $400$.
+\end{conjecture}
+
+\begin{theorem}[Wild-prime law at $q = \ell$; \cited{WildWriteup}{Theorem thm:wild}]
+\label{thm:wild}
+Let $\ell \ge 5$ be prime and let $L/\Q_\ell$ be a finite Galois extension whose
+group, embedded in $\PSL_2(\F_\ell)$, is a decomposition group $D$ at $\ell$ with
+inertia $I(D)$ and $2$-part $g_2$.
+Then the local invariant of the obstruction class at $\ell$ vanishes: the local
+embedding problem at $\ell$ is always solvable.
+\end{theorem}
+
+\begin{conjecture}[Split-torus verification; Certificate:
+\computed{compute/sl2-lifting-structure/03-wild-prime-law-at-q-equals-l.jl}]
+\label{prop:split}
+For $\ell \in \{13,17,29,37,41\}$ the preimage in $\SL_2(\F_\ell)$ of the split torus
+$C_{(\ell-1)/2}$ is abelian of order $\ell - 1$, and $\zeta = +1$ for every one of the
+$(\ell-1)/2$ torus Frobenius choices; for $\ell \in \{7,19,23,31\}$ the split torus
+has odd order and trivial $2$-part.
+\end{conjecture}
+
+\begin{conjecture}[Nonsplit-torus verification; Certificate:
+\computed{compute/sl2-lifting-structure/04-wild-prime-law-nonsplit-torus.jl}]
+\label{prop:nonsplit}
+For $\ell \in \{7,19,23,31\}$ the preimage in $\SL_2(\F_\ell)$ of the nonsplit torus
+$C_{(\ell+1)/2}$ is abelian of order $\ell + 1$, and $\zeta = +1$ for every genuine
+Frobenius choice (an element of the torus normalizer inverting the full torus), namely
+$4, 10, 12$ and $16$ choices respectively; for $\ell \equiv 1 \pmod 4$ the nonsplit
+torus has odd order and trivial $2$-part.
+\end{conjecture}
+
+\begin{conjecture}[All-prime local criterion]
+\label{cor:allprime}
+A totally real $\PSL_2(\F_\ell)$-extension $L/\Q$ lifts to $\SL_2(\F_\ell)$ if and
+only if $\zeta = +1$ at every odd tame ramified prime $q \ne \ell$; the places
+$q = \ell$, $q = 2$ and $\infty$ impose no condition.
+\end{conjecture}
+
+\begin{theorem}[$q=2$ two-structure, kernel-checked arithmetic core;
+\lean{InverseGalois.padicValNat_PSL_order, InverseGalois.klein_four_criterion, InverseGalois.q2struct_SL_preimage}]
+\label{prop:q2structlean}
+For an odd prime $p$ the $2$-adic valuation of the integer $p(p^2-1)/2$ is
+$v_2(p^2-1) - 1$, and (as a divisibility statement) $8 \mid p^2 - 1$ with
+$16 \nmid p^2-1$ holds exactly when $p \equiv 3, 5 \pmod 8$.
+Moreover, for any subgroup $H \le \PSL_2(\F_p)$, the preimage of $H$ in
+$\SL_2(\F_p)$ under the quotient map has order $2|H|$, and every involution of the
+preimage lies in $\{\pm 1\}$.
+\end{theorem}
+
+\begin{conjecture}[$q=2$ finite-group $2$-structure, structural statement; Certificate:
+\computed{compute/sl2-lifting-structure/05-q2-two-sylow-preimage.jl}]
+\label{prop:q2struct}
+For $\ell \in \{5,7,11,13,17,19,23,29,31\}$ the Sylow $2$-subgroup of
+$\PSL_2(\F_\ell)$ is dihedral of order $2^{v_2(\ell^2-1)-1}$ (Klein four exactly at
+the tested primes $\ell \equiv 3, 5 \pmod 8$), the Sylow $2$-subgroup of
+$\SL_2(\F_\ell)$ is generalized quaternion with a unique involution, and the preimage
+in $\SL_2(\F_\ell)$ of every conjugacy class of subgroups of the Sylow $2$-subgroup
+of $\PSL_2(\F_\ell)$ is a $2$-group of order $2|H|$ with exactly one involution.
+The arithmetic core of this statement is Theorem~\ref{prop:q2structlean}; the
+Dickson-type structural input (the Sylow subgroup of the actual group
+$\PSL_2(\F_\ell)$ is dihedral, and a $2$-group with a unique involution is cyclic or
+generalized quaternion) is not in the library and is named in the arguments section.
+\end{conjecture}
+
+\subsection{The totally real \texorpdfstring{$\PSL_2(\F_{23})$}{PSL\_2(F\_23)} field and its certification}
+
+\begin{conjecture}[Unconditional discriminant and ramified primes; Certificate:
+\computed{compute/psl23-unconditional-cert/01-psl23-disc.gp}]
+\label{thm:disc}
+For the totally real degree-$24$ field $K = \Q[y]/(f)$ of LMFDB label $24T7817$
+\cite{LMFDB}, the maximal-order discriminant is
+$\disc(K) = 2^{22} \cdot 7^{12} \cdot 13^{16} \cdot 23^{34} \cdot 47^{22} \cdot
+61^{12} \cdot 113^{18}$, a perfect square, and the ramified primes of $K$ are exactly
+$\{2, 7, 13, 23, 47, 61, 113\}$, computed by the round-$4$ algorithm and certified
+independently.
+\end{conjecture}
+
+\begin{conjecture}[Lower bound for the Galois group; Certificate:
+\computed{compute/psl23-unconditional-cert/02-psl23-lower-bound.jl}]
+\label{thm:lower}
+$f$ is irreducible over $\Q$ with square discriminant, and over $400$ good primes its
+factorization types exhibit the seven cycle types $1.23$, $2^{12}$, $3^8$, $4^6$,
+$6^4$, $1^2.11^2$ and $12^2$.
+Every transitive subgroup of $A_{24}$ containing all seven types is conjugate to one
+of $\PSL_2(\F_{23})$, $M_{24}$, $A_{24}$.
+\end{conjecture}
+
+\begin{theorem}[The polynomial data layer, kernel-checked;
+\lean{InverseGalois.f23_monic, InverseGalois.f23_natDegree, InverseGalois.f23Q_monic, InverseGalois.f23Q_natDegree, InverseGalois.f23_card_roots}]
+\label{thm:f23shape}
+The degree-$24$ polynomial $f \in \Z[X]$ of the certification chain is recorded as
+explicit integer data in the promoted module
+\nolinkurl{InverseGalois.Psl23KernelCertificate}; it is monic of degree $24$, its
+image in $\Q[X]$ is monic of degree $24$, and if the image is irreducible then it has
+exactly $24$ roots in its splitting field.
+\end{theorem}
+
+\begin{theorem}[Two-prime subset-sum irreducibility, kernel-checked;
+\lean{InverseGalois.irreducible_of_two_subset_sum_sets}]
+\label{thm:subset}
+Let $K$ be a field and $f \in K[X]$ monic of degree $n \ne 0$.
+Let $S, T$ be sets of natural numbers with $S \cap T \subseteq \{0, n\}$, and suppose
+every monic divisor $g$ of $f$ has $\deg g \in S$ and $\deg g \in T$.
+Then $f$ is irreducible.
+\end{theorem}
+
+\begin{conjecture}[Upper bound: the resolvent certificate; Certificate:
+\computed{compute/psl23-unconditional-cert/08-psl23-resolvent-factor.jl,
+compute/psl23-unconditional-cert/09-psl23-foursum-check.jl}]
+\label{thm:upper}
+Let $F(X) = \prod_{|T| = 4} \bigl(X - \sum_{i \in T} r_i\bigr) \in \Z[X]$ be the
+degree-$10626$ resolvent of the sums of four roots of $f$.
+Then $F$ is monic and squarefree ($F \bmod p$ is squarefree for
+$p = 100003, 100019, 100043$), it factors over $\Z$ into irreducible factors of
+degrees $1518, 1518, 1518, 3036, 3036$ with the exact division identity
+$F = f_1 \cdot (F/f_1)$ for an explicit irreducible $f_1$ of degree $1518$, and
+consequently $G$ is intransitive on the $4$-subsets of the roots, which excludes
+$M_{24}$ and $A_{24}$ because both are transitive there.
+The kernel-checked data layer for this statement is
+Theorems~\ref{thm:f23shape} and~\ref{thm:subset}, and the orbit bridge that consumes
+the factorization is the promoted
+\nolinkurl{InverseGalois.orbitSizes_eq_map_natDegree_of_resolvent}; the certificate
+route is stated in the arguments section.
+\end{conjecture}
+
+\begin{conjecture}[The group is $\PSL_2(\F_{23})$]
+\label{cor:group}
+$\Gal(K/\Q) \cong \PSL_2(\F_{23})$ in its natural degree-$24$ action, and $K$ is
+totally real.
+\end{conjecture}
+
+\begin{conjecture}[Local lifting; Certificate:
+\computed{compute/psl23-unconditional-cert/06-psl23-local-gap.jl}]
+\label{thm:local23}
+For the totally real $\PSL_2(\F_{23})$-extension attached to
+Conjecture~\ref{cor:group}, the local invariants of the obstruction class vanish at
+every place: at $\infty$ by total reality; at $q = 23, 47$ because the decomposition
+group is $C_{23}$ of odd order; at $q = 13$ because the $2$-part of the inertia is
+trivial; at $q = 7$ because the decomposition group is $V_4$ and not $C_4$, decided by
+the splitting of $7$ in $K(\sqrt 7)$; at $q = 61, 113$ by the cyclic computations; and
+at $q = 2$ by Brauer--Hasse--Noether reciprocity.
+Hence the obstruction class is zero and the embedding problem has a proper solution
+with totally real fixed field.
+\end{conjecture}
+
+\begin{conjecture}[The criterion applied prime by prime; Certificate:
+\computed{compute/sl2-1mod8-7mod8-criterion/04-psl23-criterion.jl}]
+\label{prop:criterion23}
+With the factorization types of Conjecture~\ref{thm:disc}, all candidate local groups
+remaining after the $q = 7$ resolution have criterion value $+1$: $36$, $6$, $5566$,
+$506$, $2$ and $8$ configurations for $q = 7, 13, 23, 47, 61, 113$ respectively, so
+all odd local invariants vanish.
+\end{conjecture}
+
+\begin{conjecture}[Main theorem; Certificate:
+\computed{compute/psl23-unconditional-cert/01-psl23-disc.gp,
+compute/psl23-unconditional-cert/02-psl23-lower-bound.jl,
+compute/psl23-unconditional-cert/08-psl23-resolvent-factor.jl,
+compute/psl23-unconditional-cert/09-psl23-foursum-check.jl,
+compute/psl23-unconditional-cert/06-psl23-local-gap.jl,
+compute/psl23-unconditional-cert/05-psl23-local-crosscheck.gp}]
+\label{thm:main}
+Let $K = \Q[y]/(f)$ be the field of Conjecture~\ref{thm:disc}, with Galois closure
+$L/\Q$.
+Then $K$ is totally real (exact Sturm count $24$), the ramified primes of $K$ are
+exactly $\{2, 7, 13, 23, 47, 61, 113\}$ with the discriminant of
+Conjecture~\ref{thm:disc}, $\Gal(K/\Q) \cong \PSL_2(\F_{23})$ in the natural degree-
+$24$ action, and all local invariants of the central-embedding obstruction vanish, so
+the obstruction is zero.
+Consequently $\SL_2(\F_{23})$ is realizable over $\Q$ by a totally real field, which
+makes $23$ the smallest prime beyond $\{5, 7, 11, 13, 19\}$ for which
+$\SL_2(\F_\ell)$ is a Galois group over $\Q$, and the first in the class
+$\ell \equiv 1, 7 \pmod 8$ where no trace form helps.
+\end{conjecture}
+
+\begin{theorem}[The $\SL_2(\Z/23^n\Z)$ tower;
+\cited{Karabiyik2026}{Corollary 5.1 and its proof}]
+\label{thm:tower}
+There is a continuous surjection $\rho \colon \Gal_\Q \twoheadrightarrow
+\SL_2(\Z_{23})$, unramified outside a finite set of primes, whose reduction modulo
+$23$ cuts out the totally real $\SL_2(\F_{23})$-extension of
+Conjecture~\ref{thm:main} and for which every complex conjugation lies in the kernel.
+Consequently, for every $n \ge 1$ the fixed field of the kernel of
+$\rho \bmod 23^n$ is totally real with Galois group $\SL_2(\Z/23^n\Z)$, the fields
+are nested, and all are unramified outside one fixed finite set.
+The citation rests on Ramakrishna's deformation theorem
+\cite[Corollary 1(a)]{Ramakrishna2002} with the surjectivity input of
+\cite[Chapter IV, Lemma 3]{Serre1968}, whose hypotheses are checked one by one in the
+frozen paper's Section~4.
+\end{theorem}
+
+\section{Arguments (not yet formalized)}
+
+Only the tagged statements of the previous section are results in the Road B sense.
+Every paragraph below is an argument, kept from the frozen paper because a conjecture
+without its reasoning is unreadable, and none of it is claimed as formalized or as a
+proof of a result.
+
+\paragraph{The kernel-checked statements.}
+Theorem~\ref{thm:arch} displays items (a)--(c) that are literally the four named
+declarations over a field with $2 \ne 0$, with the consequence that a compatible
+central lift forces total reality carried by the two packaged declarations also
+named.
+Theorem~\ref{thm:dihedral} is the single promoted dihedral lemma.
+Theorems~\ref{thm:fixadd} and~\ref{thm:fix} are the additive and division forms of the
+involution fixed-point formula.
+Theorem~\ref{thm:f23shape} is the shape layer of
+\nolinkurl{InverseGalois.Psl23KernelCertificate}: an independent module review
+(recorded in the approach log of this document's approach) established that the
+module's own header advertises more than it contains, namely a completed subset-sum
+certificate and the mod-$p$ proof obligations for all seven primes, while the module
+kernel-checks the reduction identities for $17$ and $73$, the product identity for
+$17$, and the transcribed data for all seven cycle-type primes without their proof
+obligations.
+This document therefore claims from that module exactly what its declarations prove.
+Theorem~\ref{thm:subset} is the abstract two-prime subset-sum theorem; its formal
+proof normalizes a non-monic factor by its leading coefficient before applying the
+degree hypothesis, which is the trap the formalization had to handle.
+
+\paragraph{The finite core of the trichotomy.}
+Theorem~\ref{thm:fixcore} is the coset fixed-point formula; the formal proof
+identifies the fibers of $g \mapsto g^{-1}tg$ with cosets of the centralizer through
+an explicit bijection, combines the counts, and needs the side condition
+$\mathrm{fix}(t) \le [G:H]$, which holds because the fixed points inject into $G/H$.
+Theorem~\ref{thm:orbitcore} restates the orbit mechanism of case (C): a $P$-orbit of
+size at most $4$ has stabilizer of index at most $4$, which contains the central
+involution, and centrality transports the fixed point along the orbit.
+Theorem~\ref{prop:s4lean} is the arithmetic half of the paper's Proposition 3.2 for
+all integers in the two classes; the paper's group-theoretic inputs
+($m = \ell(\ell^2-1)/48$, $|S_4| = 24$, $|t^G \cap S_4| = 9$ and $|C_G(t)| = \ell
+\pm 1$) enter it only as data, and they are not formalized.
+What remains outside the library for Theorem~\ref{thm:trichotomy} is exactly the
+$\PSL_2(\F_\ell)$-specific layer: Dickson's classification of the Sylow
+$2$-subgroup inside $\PSL_2(\F_\ell)$ as dihedral of order $2^{v_2(\ell^2-1)-1}$
+\cite{Dickson1901}, the involution centralizer order $\ell \pm 1$, and the absence in
+Mathlib of generalized quaternion groups and of the theorem that a $2$-group with a
+unique involution is cyclic or generalized quaternion.
+The same boundary applies to the structural part of
+Conjecture~\ref{prop:q2struct}, whose arithmetic core is kernel-checked in
+Theorem~\ref{prop:q2structlean}; in particular the module-level statement that the
+Sylow $2$-subgroup of the group $\PSL_2(\F_p)$ itself has order $4$ exactly at
+$p \equiv 3, 5 \pmod 8$ would follow from the promoted valuation lemma together with
+Sylow's theorem in Mathlib, but that last step is not yet in the library.
+
+\paragraph{The certification chain.}
+The arguments for Conjectures~\ref{thm:disc}, \ref{thm:lower}, \ref{thm:upper},
+\ref{cor:group}, \ref{thm:local23}, \ref{prop:criterion23} and \ref{thm:main} are the
+frozen paper's Sections 3 and 4, and each is backed here by the recorded certificate
+named in its header.
+Two points of the paper's argument are restated because they decide what the kernel
+route must look like.
+Squarefreeness of the resolvent needs no root bound: if $F \bmod p$ is squarefree for
+one prime not dividing the leading coefficient, then the discriminant congruence
+$\disc(F \bmod p) \equiv \disc(F) \pmod p$ shows $\disc(F) \ne 0$.
+And the four-sums are not rational integers (their degree over $\Q$ is $1518$, as the
+factorization itself shows), which is why the tempting bound-based justification is
+false even though its conclusion holds.
+For the upper bound the separator decision table \cite{SepScopeWriteup} settles the
+design question that the inventory left open: the orbit profiles of the three
+candidate groups on $k$-subsets coincide for $k = 1, 2, 3$, the smallest separating
+level is $k = 4$ whose resolvent has degree $10626$ and smallest separating factor
+$1518$, the index-$253$ route does not exist because $M_{24}$ and $A_{24}$ have no
+subgroup of index $253$, and the degree-$1518$ field has no proper intermediate
+subfield.
+The kernel route is therefore: certify the modular factorization of $F$ at several
+primes, reconstruct $f_1$ by CRT with the rigorous coefficient bound
+$\binom{1518}{j} 16000^j$, verify the exact division modulo those primes, and apply
+the promoted orbit bridge; this replaces the transcription of the $200$~MB
+polynomial by small modular computations plus a $1519$-coefficient literal, as
+measured in \cite{KernelCertWriteup}.
+Conjecture~\ref{cor:group} then needs the total-reality input, which is the exact
+Sturm count $24$ recorded in the cited cross-check script; the counting theorem for
+Sturm sequences is the named missing lemma on that path.
+Conjecture~\ref{cor:allprime} has no certificate of its own by design: its inputs are
+Theorem~\ref{thm:local} at the odd tame primes and Brauer--Hasse--Noether
+reciprocity, with the $q=2$ step being the genuine $2$-cohomology input that the
+frozen paper records as the maximal pro-$2$ quotient of $G_{\Q_2}$ not being free
+pro-$2$.
+
+\paragraph{The cited statements.}
+Theorem~\ref{thm:local} and Theorem~\ref{thm:global} are Theorems 2.1 and 2.2 of the
+A3 criterion checkpoint \cite{A3Criterion}, whose finite check reduces the
+well-definedness of $\zeta$ to the $2$-part of the inertia and whose calibration
+against B\"oge's criterion and against the $\ell = 7$ trace forms is
+Conjectures~\ref{prop:boege} and~\ref{prop:lf7} here.
+Theorem~\ref{thm:boge} is Satz 1 of \cite{Boge1990}, restated in
+\cite[Theorem 2.1]{Karabiyik2026}, and no tameness hypothesis is needed.
+Theorem~\ref{thm:wild} is the repaired wild-prime law \cite{WildWriteup}; its proof
+splits on the $2$-part of the inertia, uses the full-torus-inverting Frobenius in the
+nonsplit case, and the two recorded certificates
+Conjectures~\ref{prop:split} and~\ref{prop:nonsplit} are its concrete instances.
+Theorem~\ref{thm:tower} is \cite[Corollary 5.1]{Karabiyik2026} applied to the
+residual surjection of Conjecture~\ref{thm:main}; the frozen paper checks the four
+hypotheses (the deformation theorem \cite{Ramakrishna2002} at $k = \F_{23}$, total
+reality of the residual field, the surjectivity of any closed subgroup mapping onto
+$\SL_2(\F_\ell)$ for $\ell \ge 5$ via \cite{Serre1968}, and the death of complex
+conjugations), and this document does not re-prove them.
+
+\paragraph{What the $(\Z/k)^\times$ module supports.}
+The promoted \nolinkurl{InverseGalois.UnitsTwoTorsionPublic} kernel-checks
+$\varphi(k) \le 2 \iff k \in \{1,2,3,4,6\}$ and the equivalent unit-group form.
+In the flagship chain this arithmetic does not occur as one of the twenty-six
+statements; it is the arithmetic core of the semisimple rationality criterion used by
+the Shih-wall checkpoint \cite{ShihWallWriteup}, where the criterion's
+class-field-theoretic half remains a conjecture with the module as its kernel-checked
+arithmetic half.
+It is recorded here so the next agent does not re-prove it and does not mis-attach it
+to a statement it does not carry.
+
+\section{Failed attempts and obstructions}
+
+\begin{itemize}
+\item \emph{The module-header overclaim found in review.}
+The promoted module \nolinkurl{InverseGalois.Psl23KernelCertificate} header states
+that the module kernel-checks everything feasible at degree $24$ and delivers the
+two-prime subset-sum certificate that $f$ is irreducible over $\Q$.
+The module review established the truth: the delivered content is the shape layer,
+the abstract subset-sum theorem, the transcribed data, and two reduction identities
+plus one product identity.
+This document is written against the review, not the header, and the review is the
+reason Theorem~\ref{thm:f23shape} is stated so narrowly.
+\item \emph{The inventory's FORMALIZABLE-NOW row was optimistic in one direction.}
+The inventory's recipe for formalizing the upper bound named the full resolvent data
+(about $5 \cdot 10^7$ digits) as the missing input.
+The separator decision table and the kernel-scale measurements show that this is not
+the right object: the kernel route goes through the degree-$1518$ factor with modular
+certification and CRT, and no smaller separating invariant of the $24$-point action
+exists.
+The restatement therefore carries the prescription of \cite{SepScopeWriteup} rather
+than the inventory's original data plan.
+\item \emph{Statements that moved are stated at their moved strength, not forced.}
+The trichotomy, its $S_4$ closed form and the $q=2$ two-structure each split into a
+kernel-checked core and a declared remainder, because the promoted modules cover the
+arithmetic and combinatorial core but not the $\PSL_2(\F_\ell)$-specific
+classification inputs.
+Stating them as fully kernel-checked would have been false, and stating them as pure
+conjectures would have hidden a week of formalization work; the split form is the
+honest one under Road B.
+\item \emph{The $(\Z/k)^\times$ module is not attached to the flagship chain.}
+The mission of this checkpoint asked whether the newly promoted unit-group arithmetic
+supports any of the twenty-six statements.
+It does not: the flagship chain's rationality statements are about local decomposition
+data and factorization types, not about unit-group orders.
+Forcing the module onto a statement it does not carry would repeat exactly the
+false-tag pattern that the Road B standard exists to prevent.
+\item \emph{No new Lean was written.}
+Every tag in this document names a declaration that was already promoted and
+axiom-audited before this session, and every certificate cites a computation recorded
+before this session; the checkpoint is a restatement, and its review findings
+documented above are its only new content.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}
+\item \emph{Complete the degree-$24$ certificate in the kernel.}
+Transcribe the degree-$1518$ factor as integer data, prove the one-prime
+squarefreeness lemma from the discriminant congruence, verify the modular
+factorizations and the CRT reconstruction with the bound
+$\binom{1518}{j} 16000^j$, and apply
+\nolinkurl{InverseGalois.orbitSizes_eq_map_natDegree_of_resolvent}.
+This turns the intransitivity witness of Conjecture~\ref{thm:upper} into a
+kernel-checked statement, after which Conjecture~\ref{cor:group} needs only the
+Sturm counting theorem and the total-reality transport.
+\item \emph{Add the Sturm counting theorem.}
+The sign-variation count of \texttt{Polynomial.sturmSeq} over an ordered field
+counting real roots is absent from Mathlib; it unlocks the total-reality conjuncts of
+Conjectures~\ref{cor:group} and~\ref{thm:main}.
+\item \emph{Formalize the two structural inputs of the trichotomy.}
+Dickson's Sylow-$2$ classification inside $\PSL_2(\F_\ell)$ and the involution
+centralizer order $\ell \pm 1$ would upgrade Theorems~\ref{thm:fixcore},
+\ref{thm:orbitcore} and~\ref{prop:s4lean} into the full
+Theorem~\ref{thm:trichotomy} as a kernel-checked statement, and together with
+generalized quaternion groups would complete Conjecture~\ref{prop:q2struct}.
+\item \emph{Repair the documentation of the promoted modules.}
+The header of \nolinkurl{InverseGalois.Psl23KernelCertificate} should be brought to
+the reviewed truth (a human-approved edit or a superseding module), and the
+docstring-level overclaims recorded by the module reviews of
+\nolinkurl{InverseGalois.TrichotomyFinite} and
+\nolinkurl{InverseGalois.UnitsTwoTorsion} (the latter module's declarations are
+unreachable for lack of the expose marker and are superseded by its Public sibling)
+should be fixed the same way.
+\item \emph{Then, and only then, the lift.}
+The local criterion (Theorem~\ref{thm:local}, cited) needs local decomposition theory
+and $H^2$ of $G_{\Q_q}$, the largest single Mathlib-side dependency on the critical
+path; until it exists, the $\SL_2(\F_{23})$ realization is certified by computation,
+not kernel-verified, and this document says so.
+\end{enumerate}
+
+\printbibliography
+\end{document}

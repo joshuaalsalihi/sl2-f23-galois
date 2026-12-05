@@ -1,0 +1,86 @@
+# Schema: https://github.com/mathlib-initiative/formalization.yaml
+version: "v0.3"
+
+project:
+  name: "SL_2(F_23) as a Galois group over Q, in Lean 4"
+  authors:
+    - "joshuaalsalihi (Principia project owner), with AI agents"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Formal Conjectures: InverseGalois.lean"
+    authors:
+      - "The Formal Conjectures Authors (Google DeepMind)"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/InverseGalois.lean"
+    type: "formal statement"
+    license: "Apache-2.0"
+    note: >-
+      Source of the definitions `GaloisRealization` and `IsRealizable`, reproduced verbatim in
+      `Challenge.lean`. The statement for SL_2(F_23) is this project's own.
+  - title: "The groups SL_2(F_13) and SL_2(F_19) are Galois over Q"
+    authors:
+      - "E. Karabiyik"
+    id: "arXiv:2609.03946"
+    type: "paper"
+    note: "State of the art for SL_2(F_l) over Q (l = 5, 7, 11, 13, 19)."
+  - title: "Inverse Galois problem for small simple groups (LMFDB degree-24 totally real PSL_2(F_23) field)"
+    authors:
+      - "LMFDB Collaboration"
+    id: "https://www.lmfdb.org/NumberField/24.24.112512124088966110749451341353877125075876519162632651056627413464462540232743755253993122150528868116497835159656450811435311428939945814574907834966213868448535754081415725056.1"
+    type: "database"
+    note: "Source of the candidate degree-24 polynomial f_23 defined in Sl2F23Galois/Psl23Poly.lean."
+
+status:
+  scope: >-
+    OPEN. The single challenge target `Sl2F23Galois.sl2_f23_isRealizable` is not yet proved
+    unconditionally, so there is no `Solution.lean` yet. The verified library `Sl2F23Galois.*`
+    contains 650 declarations (127 public theorems) across 13 modules with 0 `sorry`s and axioms
+    strictly in `[propext, Classical.choice, Quot.sound]`, including the complete machine-checked
+    global-to-local reduction `Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing`
+    (`Sl2F23Galois/EmbeddingReduction.lean`). The remaining 10 open leaf targets are stated
+    explicitly in `Targets.lean` and assembled into `sl2_f23_isRealizable_from_targets`.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - "Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing"
+    - "Sl2F23Galois.SL2.surjective_of_proj_surjective"
+    - "Sl2F23Galois.exists_lift_SL2_of_odd_card"
+    - "Sl2F23Galois.brauer_eq_zero_of_infinite_and_odd_vanish"
+    - "Sl2F23Galois.rootAction_mem_alternatingGroup_iff_isSquare_discr"
+    - "Sl2F23Galois.orbitSizes_eq_map_natDegree_of_resolvent"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: []
+      framework: "Principia collaborative formalization"
+      prompting_notes: >-
+        The statement layer (`Sl2F23Galois.lean`, `Challenge.lean`) was fixed before any proof
+        search. `Sl2F23Galois/EmbeddingReduction.lean` provides a machine-checked reduction to
+        the explicit leaf targets in `Targets.lean`.
+  notes: >-
+    The `models` list is left empty deliberately rather than guessed.
+
+fidelity:
+  divergences: >-
+    In `GaloisRealization`, the extension field `L` lives in the universe of the base field `K`
+    (inherited from Formal Conjectures). For `K = ℚ` this is `Type`, which loses no generality for
+    finite Galois extensions. `SL₂(𝔽₂₃)` is `Matrix.SpecialLinearGroup (Fin 2) (ZMod 23)`.
+    `Challenge.lean` imports only Mathlib, so once Comparator verifies `Solution.lean` against
+    `Challenge.lean`, soundness of the final theorem does not depend on Tau Ceti definitions.
+
+alignment:
+  - {source: "SL_2(F_23) is a Galois group over Q", lean: "Sl2F23Galois.sl2_f23_isRealizable", status: "open"}
+  - {source: "Global-to-local reduction via Brauer reciprocity and ABHN", lean: "Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing", status: "proved"}
+  - {source: "Automatic properness of SL_2(F_p) lifts (p >= 5)", lean: "Sl2F23Galois.SL2.surjective_of_proj_surjective", status: "proved"}
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib and Tau Ceti. Statement definitions from Google DeepMind's Formal
+  Conjectures (Apache 2.0). One definition quoted from HassePrinciple (Apache 2.0) for a fidelity
+  check. Statement fidelity is to be checked with `lake comparator`
+  (https://github.com/leanprover/comparator), and this file follows the formalization.yaml
+  reporting standard (https://github.com/mathlib-initiative/formalization.yaml).

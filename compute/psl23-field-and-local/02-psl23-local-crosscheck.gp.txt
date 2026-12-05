@@ -1,0 +1,86 @@
+\\ 05-psl23-local-crosscheck.gp
+\\
+\\ What:
+\\   Field side of the INDEPENDENT cross-check of the local lifting data for
+\\     K = Q[y]/(f)  (degree 24, disc certified in 01-psl23-disc.gp).
+\\   (a) disc of the maximal order computed here agrees with the certified
+\\       disc(K) of 01-psl23-disc.gp (which proves this order is the maximal one);
+\\   (b) the factorization types (e,f) of the seven ramified primes;
+\\   (c) all 24 roots real (Sturm, exact);
+\\   (d) the quadratic twist: 7 splits completely in K(sqrt 7) (twelve primes of
+\\       type (2,2)), which forces the local decomposition group of 7 in the
+\\       Galois closure to be V_4 and not C_4 (see the group-side script
+\\       06-psl23-local-gap.jl for the criterion values of both).
+\\
+\\ Grounds: UNCONDITIONAL (exact PARI arithmetic; round-4 maximal order;
+\\   polsturm real-root counting; the polcompositum/nfdisc pair uses the
+\\   certified ramified-prime list of 01).
+setrand(1);
+default(parisize, 4G);
+default(parisizemax, "16G");
+default(debugmem, 0);
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+DK_certified = 112512124088966110749451341353877125075876519162632651056627413464462540232743755253993122150528868116497835159656450811435311428939945814574907834966213868448535754081415725056;
+
+print("=== (a) maximal order and discriminant ===");
+K = nfinit(f);
+print("  disc(K) from this script = ", K.disc);
+print("  matches the certified disc(K): ", K.disc == DK_certified);
+if(K.disc != DK_certified, error("disc mismatch"));
+print("  (round-4 nfdisc in script 01 proved disc(K); equality here proves this order is maximal)");
+print();
+
+print("=== (b) factorization types of the ramified primes ===");
+P = [2, 7, 13, 23, 47, 61, 113];
+typelist = List();
+{
+for(qi = 1, #P,
+  q = P[qi];
+  pr = idealprimedec(K, q);
+  ty = vector(#pr, i, [pr[i].e, pr[i].f]);
+  listput(typelist, ty);
+  print("  q = ", q, ": type = ", ty);
+);
+}
+expected = [ [[23,1],[1,1]], [[2,2],[2,2],[2,2],[2,2],[2,2],[2,2]], \
+             [[3,2],[3,2],[3,2],[3,2]], [[23,1],[1,1]], [[23,1],[1,1]], \
+             vector(12, i, [2,1]), vector(6, i, [4,1]) ];
+for(i = 1, 7, if(Vec(typelist)[i] != expected[i], error(Str(Str("type mismatch at q = "), P[i]))));
+print("  all types match the values of compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp");
+print();
+
+print("=== (c) total reality ===");
+print("  number of real roots (Sturm, exact) = ", polsturm(f));
+print("  all roots inside (-4000, 4000] (Sturm) = ", polsturm(f, [-4000, 4000]) == 24 && polsturm(f) == 24);
+if(polsturm(f) != 24, error("not totally real"));
+if(polsturm(f, [-4000, 4000]) != 24, error("roots outside (-4000, 4000]"));
+print("  (this also gives the rigorous root bound |root| <= 4000 used in 08)");
+print();
+
+print("=== (d) the local group of 7 is V_4: 7 splits completely in K(sqrt 7) ===");
+comp = polcompositum(f, y^2 - 7);
+print("  compositum polynomials: ", #comp, "   degrees: ", vector(#comp, i, poldegree(comp[i])));
+h = comp[1];
+if(poldegree(h) != 48, error("compositum not degree 48"));
+Dh = nfdisc([h, P]);
+print("  disc(K(sqrt7)) = ", factor(Dh));
+Kh = nfinit([h, P]);
+pr7 = idealprimedec(Kh, 7);
+print("  type of 7 in K(sqrt7): ", vector(#pr7, i, [pr7[i].e, pr7[i].f]), "   #primes = ", #pr7);
+if(#pr7 != 12, error("7 does not split completely in K(sqrt7)"));
+if(vector(#pr7, i, [pr7[i].e, pr7[i].f]) != vector(12, i, [2,2]), error("wrong type in compositum"));
+print("  => sqrt(7) lies in every completion K_P at P | 7: the local group D_7 is V_4 (not C_4)");
+print();
+print("ALL LOCAL FIELD CROSS-CHECKS DONE (UNCONDITIONAL)");

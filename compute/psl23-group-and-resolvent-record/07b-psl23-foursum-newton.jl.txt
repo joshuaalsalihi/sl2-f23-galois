@@ -1,0 +1,117 @@
+# 07b-psl23-foursum-newton.jl
+#
+# What:
+#   Stage 2 of the exact computation of the degree-10626 resolvent
+#       F(X) = prod_{4-subsets T} (X - sum(T))
+#   of the degree-24 polynomial f of compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp.
+#   Reads the exact power sums t_m = sum_T sum(T)^m (m = 0..N, N = 10626) produced
+#   by 07a-psl23-foursum-tvec.jl, rebuilds the elementary symmetric functions of the
+#   four-sums by Newton's recursion,
+#       k e_k = sum_{i=1}^{k} (-1)^{i-1} e_{k-i} t_i,
+#   forms F(X) = sum_k (-1)^k e_k X^{N-k}, verifies that it is monic of degree N and
+#   squarefree modulo 5, 7, 11, and saves it coefficientwise to F4.coeffs.txt.
+#   The one-time construction of F is partitioned into two recorded computations
+#   (07a then 07b) because of the running time of the exact convolutions.
+#
+# Grounds: UNCONDITIONAL (exact integer arithmetic; Newton's identities).
+
+using Oscar
+using Printf
+
+tstart = time()
+function phase(msg)
+    @printf("PHASE %7.1f s: %s\n", time() - tstart, msg)
+    flush(stdout)
+end
+
+N = 10626
+Rx, xF = polynomial_ring(ZZ, "X")
+
+function verify_F(F)
+    ok = degree(F) == N && leading_coefficient(F) == 1
+    for p in [100003, 100019, 100043]
+        Fq = change_coefficient_ring(GF(p), F)
+        sf = is_squarefree(Fq)
+        println("  F mod ", p, " squarefree: ", sf)
+        ok = ok && sf
+    end
+    return ok
+end
+
+if isfile("F4.coeffs.txt")
+    cf = Vector{ZZRingElem}(undef, N + 1)
+    open("F4.coeffs.txt", "r") do io
+        for j in 0:N
+            cf[j+1] = parse(ZZRingElem, readline(io))
+        end
+    end
+    Fcache = Rx(cf)
+    if verify_F(Fcache)
+        println("  F4.coeffs.txt exists and passes (degree, monic, squarefree mod 5/7/11): reusing it")
+        println("DONE 07b (cached)")
+        exit(0)
+    else
+        println("  F4.coeffs.txt exists but FAILS verification: recomputing from tvec.txt")
+    end
+end
+
+tvec = Vector{ZZRingElem}(undef, N + 1)
+open("tvec.txt", "r") do io
+    for m in 0:N
+        tvec[m+1] = parse(ZZRingElem, readline(io))
+    end
+end
+phase("tvec loaded ($(length(tvec)) entries)")
+@assert tvec[1] == 10626 "t_0 wrong"
+@assert tvec[2] == 5313 "t_1 wrong"
+
+acc = ZZ()
+tT = ZZ()
+ee = Vector{ZZRingElem}(undef, N + 1)
+if isfile("ee.txt")
+    open("ee.txt", "r") do io
+        for k in 0:N
+            ee[k+1] = parse(ZZRingElem, readline(io))
+        end
+    end
+    @assert ee[1] == 1
+    println("  ee.txt exists: reusing the elementary symmetric functions")
+else
+    ee[1] = ZZ(1)
+    for k in 1:N
+        zero!(acc)
+        for i in 1:k
+            mul!(tT, ee[k-i+1], tvec[i+1])
+            if isodd(i)
+                add!(acc, acc, tT)
+            else
+                sub!(acc, acc, tT)
+            end
+        end
+        ee[k+1] = divexact(acc, k)
+    end
+    open("ee.txt", "w") do io
+        for k in 0:N
+            println(io, ee[k+1])
+        end
+    end
+    println("  ee.txt saved")
+end
+tvec = nothing; GC.gc()
+phase("Newton stage done")
+
+Fc = [(-1)^(N-k) * ee[N-k+1] for k in 0:N]
+F = Rx(Fc)
+ee = nothing; Fc = nothing; GC.gc()
+phase("F built (degree $(degree(F)), leading $(leading_coefficient(F)))")
+@assert degree(F) == N && leading_coefficient(F) == 1
+
+@assert verify_F(F) "F verification failed"
+
+open("F4.coeffs.txt", "w") do io
+    for j in 0:N
+        println(io, coeff(F, j))
+    end
+end
+phase("F saved to F4.coeffs.txt")
+println("DONE 07b")

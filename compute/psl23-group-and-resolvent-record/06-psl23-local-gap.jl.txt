@@ -1,0 +1,156 @@
+# 06-psl23-local-gap.jl
+#
+# What:
+#   Group-theoretic INDEPENDENT cross-check of every local lifting step for the
+#   degree-24 field K of 01/05 at the seven ramified primes plus infinity.
+#   For a ramified odd q with decomposition group D (its image in PSL(2,23)) the
+#   local invariant of the obstruction class vanishes iff the local problem
+#   lifts, and by the criterion of sl2-1mod8-7mod8-criterion (Theorem thm:local)
+#   the value is zeta = h_s h_2 h_s^-1 h_2^{-q} in SL(2,F_23), where h_2, h_s
+#   lift a generator g_2 of the 2-part of the inertia and a Frobenius g_s.
+#   Here we do NOT reuse the enumeration of that approach; instead:
+#     (1) q = 23, 47 (D = C_23) and q = 13 (2-part of I trivial) are odd-order
+#         cases: EVERY subgroup of odd order in PSL(2,23) lifts to SL(2,23):
+#         the preimage of an odd-order H has order 2|H| and a complement exists
+#         by Schur-Zassenhaus; verified in GAP via ComplementClassesRepresentatives.
+#     (2) q = 7: the field-side script 05 shows the local group is V_4.  For
+#         EVERY V_4 = D <= PSL(2,23), every inertia subgroup I = C_2, every
+#         generator g_2 of I and every g_s in D\I: zeta = +1.  For comparison,
+#         for every C_4 = D the configuration with I = C_4, g_s = 1 gives
+#         zeta = -1 (the obstructed alternative, excluded by 05(d)).
+#     (3) q = 61: D = I = C_2 with trivial Frobenius: zeta = h_2^{1-61} = +I
+#         for every involution class; q = 113: D = I = C_4: zeta = h_2^{1-113} = +I
+#         for every cyclic order-4 subgroup.
+#     (4) q = 2: all odd local invariants are +1 and the archimedean invariant is
+#         +1 (24 real roots, script 05(c)), so Brauer-Hasse-Noether reciprocity
+#         forces the dyadic invariant to vanish: no separate computation.
+#
+# Grounds: UNCONDITIONAL (exact finite group theory in GAP, matrices over F_23).
+
+using Oscar
+const GAPL = GAP.Globals
+
+function build_pair(l)
+    S = GAPL.SL(2, l); Z = GAPL.Center(S); Q = GAPL.FactorGroup(S, Z)
+    G = GAPL.PSL(2, l)
+    iso = GAPL.IsomorphismGroups(Q, G)
+    nh = GAPL.NaturalHomomorphismByNormalSubgroup(S, Z)
+    return (S, Z, G, GAPL.CompositionMapping(iso, nh))
+end
+
+function zeta_value(S, Z, comp, g2, gs, q)
+    h2 = GAPL.PreImagesRepresentative(comp, g2)
+    hs = GAPL.PreImagesRepresentative(comp, gs)
+    z = hs * h2 * hs^-1 * h2^(-q)
+    if z == GAPL.One(S)
+        return 1
+    elseif z * z == GAPL.One(S)
+        return -1
+    else
+        error("zeta not central of order 2: $(z)")
+    end
+end
+
+S, Z, G, comp = build_pair(23)
+println("SL(2,23) order ", GAPL.Order(S), "   PSL(2,23) order ", GAPL.Order(G))
+subs = GAPL.AsList(GAPL.ConjugacyClassesSubgroups(G))
+println("conjugacy classes of subgroups of PSL(2,23): ", length(subs))
+
+println()
+println("=== (1) every odd-order subgroup of PSL(2,23) lifts to SL(2,23) ===")
+nodd = 0; allok = true
+for c in subs
+    H = GAPL.Representative(c)
+    o = GAPL.Order(H)
+    if Int(o) % 2 == 1
+        global nodd += 1
+        P = GAPL.PreImage(comp, H)
+        comps = GAPL.AsList(GAPL.ComplementClassesRepresentatives(P, Z))
+        okc = length(comps) > 0 && Int(GAPL.Order(comps[1])) == Int(o)
+        if !okc
+            global allok = false
+            println("  FAILURE for H of order ", o)
+        end
+    end
+end
+println("  odd-order classes checked: ", nodd, "   all lift: ", allok)
+@assert allok "an odd-order subgroup does not lift"
+println("  => q = 23 and q = 47 (D = C_23) and q = 13 (2-part of I is trivial) are unobstructed")
+
+println()
+println("=== (2) q = 7: zeta = +1 for every V_4, and the C_4 alternative is obstructed ===")
+nV4 = 0; nV4plus = 0; nV4minus = 0
+nC4 = 0; C4zeta = nothing
+for c in subs
+    D = GAPL.Representative(c)
+    if Int(GAPL.Order(D)) != 4
+        continue
+    end
+    if GAPL.IsAbelian(D) && GAPL.Exponent(D) == 2
+        # V_4: three subgroups of order 2
+        global nV4 += 1
+        Is = [J for J in GAPL.AsList(GAPL.ConjugacyClassesSubgroups(D)) if Int(GAPL.Order(GAPL.Representative(J))) == 2]
+        for Ic in Is
+            IG = GAPL.Representative(Ic)
+            for g2 in GAPL.AsList(GAPL.Elements(IG))
+                if g2 == GAPL.One(G)
+                    continue
+                end
+                for gs in GAPL.AsList(GAPL.Elements(D))
+                    if gs in IG
+                        continue
+                    end
+                    z = zeta_value(S, Z, comp, g2, gs, 7)
+                    z == 1 ? (global nV4plus += 1) : (global nV4minus += 1)
+                end
+            end
+        end
+    else
+        # C_4 (cyclic order 4 since non-elementary of order 4)
+        global nC4 += 1
+        # the viable configuration for the type (2,2)^6: I = C_2 (the 2-Sylow of a
+        # cyclic tame inertia), g_2 = the involution, g_s = a generator of D
+        # (D/I = C_2; note g_2^7 = g_2 so the Frobenius relation holds)
+        inv = GAPL.First(GAPL.AsList(GAPL.Filtered(GAPL.AsList(GAPL.Elements(D)), x -> GAPL.Order(x) == 2)))
+        gs4 = GAPL.First(GAPL.AsList(GAPL.Filtered(GAPL.AsList(GAPL.Elements(D)), x -> GAPL.Order(x) == 4)))
+        z = zeta_value(S, Z, comp, inv, gs4, 7)
+        global C4zeta = z
+    end
+end
+println("  V_4 classes: ", nV4, "   configurations with zeta=+1: ", nV4plus, "   with zeta=-1: ", nV4minus)
+@assert nV4plus > 0 && nV4minus == 0 "unexpected zeta for V_4"
+println("  C_4 classes: ", nC4, "   zeta for (I = C_2, g_s of order 4): ", C4zeta, "  (obstructed alternative)")
+@assert C4zeta == -1 "expected zeta = -1 for the C_4 configuration"
+
+println()
+println("=== (3) q = 61 (D = I = C_2) and q = 113 (D = I = C_4) with trivial Frobenius ===")
+n2 = 0; n2ok = true; n4 = 0; n4ok = true
+for c in subs
+    D = GAPL.Representative(c)
+    o = Int(GAPL.Order(D))
+    if o == 2
+        global n2 += 1
+        g2 = GAPL.First(GAPL.AsList(GAPL.Elements(D))[2:end])
+        z = zeta_value(S, Z, comp, g2, GAPL.One(G), 61)
+        z == 1 || (global n2ok = false)
+    elseif o == 4 && !(GAPL.IsAbelian(D) && GAPL.Exponent(D) == 2)
+        global n4 += 1
+        g2 = GAPL.First(GAPL.AsList(GAPL.Filtered(GAPL.AsList(GAPL.Elements(D)), x -> GAPL.Order(x) == 4)))
+        z = zeta_value(S, Z, comp, g2, GAPL.One(G), 113)
+        z == 1 || (global n4ok = false)
+    end
+end
+println("  cyclic order-2 classes (q = 61): ", n2, "   all zeta = +1: ", n2ok)
+println("  cyclic order-4 classes (q = 113): ", n4, "   all zeta = +1: ", n4ok)
+@assert n2ok && n4ok "zeta != +1 for a cyclic D = I"
+
+println()
+println("=== (4) bookkeeping: invariants ===")
+println("  q = oo : L totally real (24 real roots, script 05(c)): inv = 0")
+println("  q = 23, 47 : odd D: inv = 0   |  q = 13 : odd 2-part of I: inv = 0")
+println("  q = 7 : D = V_4 (05(d)): inv = 0 for all configurations")
+println("  q = 61, 113 : cyclic D = I, trivial Frobenius: inv = 0")
+println("  q = 2 : forced by Brauer-Hasse-Noether reciprocity (even number of negative invariants)")
+println("  => all local invariants vanish; the embedding problem has a proper solution.")
+println()
+println("ALL LOCAL GROUP CROSS-CHECKS DONE (UNCONDITIONAL)")

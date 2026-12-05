@@ -1,0 +1,26 @@
+# script: compute/psl23-unconditional-cert/08-psl23-resolvent-factor.jl
+# sha256: b7e06708ef2461e051fc6e8c5e5080fed97a6cf557e7c5d33465f366ffd85831
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-30T19:04:27-05:00
+# seconds: 3042.7
+# exit: 0
+# ---
+PHASE     1.2 s: F loaded: degree 10626, leading 1
+  F mod 100003 squarefree: true
+  F mod 100019 squarefree: true
+  F mod 100043 squarefree: true
+PHASE     1.3 s: squarefreeness reconfirmed
+PHASE     1.3 s: factoring F over Z (may take a while)
+PHASE  3026.8 s: factorization done
+  factor of degree 1518 with multiplicity 1
+  factor of degree 1518 with multiplicity 1
+  factor of degree 1518 with multiplicity 1
+  factor of degree 3036 with multiplicity 1
+  factor of degree 3036 with multiplicity 1
+  degree multiset: [1518, 1518, 1518, 3036, 3036]
+PHASE  3032.6 s: exact division verified: F = f_1 * (F/f_1), deg f_1 = 1518
+  f_1 = (monic, degree 1518, 4885-digit constant term)
+PHASE  3032.6 s: f_1 saved to f1.coeffs.txt
+CERTIFICATE: G preserves the Galois-stable set of 1518 four-subsets (roots of f_1),
+so G is intransitive on 4-subsets; M_24 and A_24 are transitive there; hence G = PSL(2,23).
+DONE

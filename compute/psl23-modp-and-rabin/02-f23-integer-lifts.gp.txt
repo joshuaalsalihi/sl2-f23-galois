@@ -1,0 +1,156 @@
+\\ 02-f23-integer-lifts.gp
+\\
+\\ What:
+\\   Integer identities for the mod-17 and mod-73 certificate data of f23, in the form the
+\\   promoted PSL13 template consumes (lesson L146):
+\\     f23red17 = (X) * H17 + 17 * W17
+\\     f23red73 = H73A * H73B + 73 * W73
+\\     U17 * f23red17 + V17 * (f23red17)' = 1 + 17 * W17B
+\\     U73 * f23red73 + V73 * (f23red73)' = 1 + 73 * W73B
+\\   where f23red<q> is f23 with every coefficient REDUCED into [0, q), which is the genuine
+\\   Z-lift of f23 mod q: its reduction mod q is f23 mod q, and each identity above is then a
+\\   polynomial identity with INTEGER coefficients that Lean's `ring` can close.
+\\
+\\ Why:
+\\   Review R88 objected that the promoted module InverseGalois.Psl23KernelCertificate claims
+\\   mod-p obligations its proofs do not establish, and that its seven transcribed Bezout pairs
+\\   are used by no proof.  This script emits the data that make the mod-17 and mod-73
+\\   obligations provable, and InverseGalois.Psl23VerdictRepair consumes it.
+\\
+\\ A TRAP, recorded because it silently produced WRONG data in a first version of this script:
+\\   `lift(factor)` of a t_POLMOD returned by factormod gives the canonical representatives in
+\\   [0, q), NOT a lift of a factorization of the unreduced f.  Dividing f by such factors
+\\   therefore does NOT give integer quotients: the coefficients of f - prod(factors) are
+\\   congruent to 0 mod q but are not multiples of q (verified: at q = 17 the leading
+\\   differences include -1004854847578073077040514069862155780231571628782661459360175650444200,
+\\   which is not divisible by 17).  The identities below are therefore stated for the REDUCED
+\\   polynomial f23red<q>, where the correction really is a Z-polynomial.  Stating them for f23
+\\   itself would be FALSE.
+\\
+\\ Grounds: UNCONDITIONAL exact integer arithmetic.  Every identity printed is ASSERTED.
+\\
+\\ Transport: the factor and Bezout data are re-derived from f23 by factormod + gcdext, so this
+\\   script is independent of 02-certificate-data-for-lean.gp and of any Lean transcription.
+
+default(parisizemax, "4G");
+setrand(1);
+y;
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+chk(c, m) = if(!c, error(m));
+
+\\ f with every coefficient reduced into [0, qq): the genuine Z-lift of f mod qq.
+redz(p, qq) = sum(k = 0, poldegree(p), lift(Mod(polcoef(p, k), qq)) * y^k);
+
+\\ The monic irreducible factor of f mod qq of degree dd, index idx among those of that degree.
+\\ Its coefficients are the canonical representatives in [0, qq).
+thefac(qq, dd, idx) = {
+  my(fac = factormod(f, qq), res = 0, seen = 0);
+  for(j = 1, matsize(fac)[1],
+    if(res == 0 && poldegree(fac[j,1]) == dd,
+      seen++;
+      if(seen == idx, res = j)
+    )
+  );
+  chk(res != 0, "factor not found");
+  my(h = lift(fac[res,1]));
+  chk(pollead(h) == 1, "lifted factor is not monic over Z");
+  h
+};
+
+\\ The integer correction W with fr = pr + qq*W, asserting integrality.
+correction(fr, pr, qq) = {
+  my(dd = fr - pr, W, dddeg);
+  if(dd == 0, return(0));
+  dddeg = poldegree(dd);
+  chk(dddeg >= 0, "difference is not a polynomial");
+  for(k = 0, dddeg, chk(lift(Mod(polcoef(dd, k), qq)) == 0, "difference is not divisible by qq"));
+  W = dd / qq;
+  chk(denominator(W) == 1, "correction is not integral");
+  W = numerator(W);
+  chk(fr - pr - qq * W == 0, "correction does not reproduce the difference");
+  lift(W)
+};
+
+\\ The all-ones RHS of a Bezout identity, written as a polynomial so correction() applies.
+one_poly() = 1;
+
+printcoeffsw(tag, p) = {
+  print(tag);
+  for(k = 0, poldegree(p), print(lift(polcoef(p, k))));
+};
+
+\\ ---------------- (q, d) = (17, 23) ----------------
+q1 = 17;
+fr17 = redz(f, q1);
+fp17 = deriv(fr17);
+lin17 = thefac(q1, 1, 1);
+h17 = thefac(q1, 23, 1);
+chk(poldegree(lin17) == 1, "linear factor mod 17 is not linear");
+W17 = correction(fr17, lin17 * h17, q1);
+chk(lin17 * h17 + q1 * W17 == fr17, "mod-17 product identity fails over Z");
+print("PROD17");
+printcoeffsw("FR17", fr17);
+printcoeffsw("LIN17", lin17);
+printcoeffsw("H17", h17);
+printcoeffsw("W17", W17);
+
+\\ separability: gcdext over Q[y] of the COPRIME integer polynomials fr17 and fr17' gives
+\\ u*fr17 + v*fr17' = 1 EXACTLY (the gcd over Q is a unit, normalised to 1), with integral
+\\ u and v -- no mod-17 residue and no rescaling involved.
+b17 = gcdext(fr17, fp17);
+chk(b17[3] == 1, "gcd of fr17 and its derivative is not 1 (17)");
+\\ gcdext normalises over Q, so the pair may be rational: clear the denominators by the lcm of
+\\ ALL coefficient denominators of u and v.  The cleared identity reads
+\\   U*fr17 + V*fr17' = CONTENT,  a nonzero integer, which Lean consumes as
+\\   (C 1/content)*U*fr + (C 1/content)*V*fr' = 1  or directly as the scaled identity.
+den17 = 1;
+for(k = 0, poldegree(b17[1]), den17 = lcm(den17, denominator(polcoef(b17[1], k))));
+for(k = 0, poldegree(b17[2]), den17 = lcm(den17, denominator(polcoef(b17[2], k))));
+u17 = lift(b17[1] * den17);
+v17 = lift(b17[2] * den17);
+chk(u17 * fr17 + v17 * fp17 == den17, "mod-17 Bezout identity fails over Z");
+print("BEZ17");
+printcoeffsw("U17", u17);
+printcoeffsw("V17", v17);
+print("DEN17 ", den17);
+
+\\ ---------------- (q, d) = (73, 12) ----------------
+q2 = 73;
+fr73 = redz(f, q2);
+fp73 = deriv(fr73);
+h73a = thefac(q2, 12, 1);
+h73b = thefac(q2, 12, 2);
+W73 = correction(fr73, h73a * h73b, q2);
+chk(h73a * h73b + q2 * W73 == fr73, "mod-73 product identity fails over Z");
+print("PROD73");
+printcoeffsw("FR73", fr73);
+printcoeffsw("H73A", h73a);
+printcoeffsw("H73B", h73b);
+printcoeffsw("W73", W73);
+
+b73 = gcdext(fr73, fp73);
+chk(b73[3] == 1, "gcd of fr73 and its derivative is not 1 (73)");
+den73 = 1;
+for(k = 0, poldegree(b73[1]), den73 = lcm(den73, denominator(polcoef(b73[1], k))));
+for(k = 0, poldegree(b73[2]), den73 = lcm(den73, denominator(polcoef(b73[2], k))));
+u73 = lift(b73[1] * den73);
+v73 = lift(b73[2] * den73);
+chk(u73 * fr73 + v73 * fp73 == den73, "mod-73 Bezout identity fails over Z");
+print("BEZ73");
+printcoeffsw("U73", u73);
+printcoeffsw("V73", v73);
+print("DEN73 ", den73);
+
+print("ALL INTEGER LIFTS ASSERTED");

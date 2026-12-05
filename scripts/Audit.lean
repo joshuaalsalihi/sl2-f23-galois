@@ -1,0 +1,43 @@
+/-
+Axiom audit for the verified library `Sl2F23Galois`.
+
+Checks every declaration defined in a module under `Sl2F23Galois` and fails unless its axioms
+are among `propext`, `Classical.choice`, `Quot.sound` (so no `sorry`, which appears as `sorryAx`,
+and no `native_decide`, which appears as `Lean.ofReduceBool`).
+
+Run with `lake env lean scripts/Audit.lean` after `lake build`.
+-/
+import Sl2F23Galois
+import Sl2F23Galois.Basic
+import Sl2F23Galois.QuotientClosure
+import Sl2F23Galois.SeparableReduction
+import Sl2F23Galois.FrobeniusBridge
+import Sl2F23Galois.GaloisCertVerifier
+import Sl2F23Galois.CentralLifting
+import Sl2F23Galois.LocalLiftingTame
+import Sl2F23Galois.Psl23Poly
+import Sl2F23Galois.Sl2SnapEndgame
+import Sl2F23Galois.TauCetiInputs
+import Sl2F23Galois.EmbeddingReduction
+import Sl2F23Galois.Fidelity.HilbertSymbol
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut bad : Array (Name × Name) := #[]
+  let mut count : Nat := 0
+  for (name, _) in env.constants.toList do
+    if let some idx := env.getModuleIdxFor? name then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if (`Sl2F23Galois).isPrefixOf mod then
+        count := count + 1
+        let axs ← liftCoreM <| Lean.collectAxioms name
+        for a in axs do
+          unless allowed.contains a do
+            bad := bad.push (name, a)
+  if count == 0 then
+    throwError "axiom audit found no declarations: check the imports"
+  unless bad.isEmpty do
+    throwError m!"axiom audit FAILED: {bad.toList}"
+  logInfo m!"axiom audit passed: {count} declarations, axioms ⊆ [propext, Classical.choice, Quot.sound]"

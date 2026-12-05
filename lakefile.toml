@@ -1,0 +1,39 @@
+name = "sl2-f23-galois"
+version = "0.1.0"
+defaultTargets = ["Sl2F23Galois", "Challenge", "Targets"]
+
+# Tau Ceti (https://github.com/TauCetiProject/TauCeti), pinned to a nightly-verified,
+# security-audited snapshot tag, as its README requires of dependents. Mathlib comes in
+# transitively at the commit Tau Ceti's own lake-manifest.json pins.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "main-2026-12-03"
+
+# The verified library: every module here builds with axioms ⊆ [propext, Classical.choice,
+# Quot.sound] and no `sorry`.
+[[lean_lib]]
+name = "Sl2F23Galois"
+globs = [
+  "Sl2F23Galois",
+  "Sl2F23Galois.Basic",
+  "Sl2F23Galois.QuotientClosure",
+  "Sl2F23Galois.SeparableReduction",
+  "Sl2F23Galois.FrobeniusBridge",
+  "Sl2F23Galois.GaloisCertVerifier",
+  "Sl2F23Galois.CentralLifting",
+  "Sl2F23Galois.LocalLiftingTame",
+  "Sl2F23Galois.Psl23Poly",
+  "Sl2F23Galois.Sl2SnapEndgame",
+  "Sl2F23Galois.TauCetiInputs",
+  "Sl2F23Galois.EmbeddingReduction",
+  "Sl2F23Galois.Fidelity.HilbertSymbol",
+]
+
+# The open statement (one deliberate `sorry`), checked by Comparator against a future Solution.
+[[lean_lib]]
+name = "Challenge"
+
+# Intermediate targets: exact statements, each a deliberate `sorry`.
+[[lean_lib]]
+name = "Targets"

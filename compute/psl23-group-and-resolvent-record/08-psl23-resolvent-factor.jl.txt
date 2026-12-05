@@ -1,0 +1,87 @@
+# 08-psl23-resolvent-factor.jl
+#
+# What:
+#   Loads the exact degree-10626 resolvent F(X) = prod_{4-subsets T}(X - sum(T))
+#   computed by 07-psl23-foursum-resolvent.jl, factors it over Z, and verifies
+#   the CERTIFICATE that rules out M_24 and A_24 as Galois groups:
+#     (a) F is monic of degree 10626 with F mod 100003, 100019, 100043 squarefree (checked in 07);
+#     (b) F factors over Z as F = f_1 f_2 f_3 g_1 g_2 with irreducible factors of
+#         degrees 1518, 1518, 1518, 3036, 3036 - matching the orbit sizes of
+#         PSL(2,23) on 4-subsets computed independently by GAP in 02;
+#     (c) the exact division F = f_1 * (F/f_1) is verified in Z[X].
+#   By the squarefreeness, the roots of f_1 form a Galois-stable subset of the
+#   10626 sums of 4-subsets of size 1518, i.e. G = Gal(f/Q) preserves a proper
+#   nonempty subset of the 4-subsets of roots.  Since M_24 and A_24 are
+#   transitive on 4-subsets, G is neither M_24 nor A_24; with the lower bound of
+#   02 (G <= A_24 transitive, containing the seven Frobenius cycle types) this
+#   forces G = PSL(2,23) in its natural degree-24 action, UNCONDITIONALLY.
+#
+# Grounds: UNCONDITIONAL.  FLINT integer polynomial factorization (van Hoeij's
+#   algorithm) and exact division.
+
+using Oscar
+using Printf
+
+tstart = time()
+function phase(msg)
+    @printf("PHASE %7.1f s: %s\n", time() - tstart, msg)
+    flush(stdout)
+end
+
+N = 10626
+Rx, xF = polynomial_ring(ZZ, "X")
+coeffs = Vector{ZZRingElem}(undef, N + 1)
+open("F4.coeffs.txt", "r") do io
+    for j in 0:N
+        coeffs[j+1] = parse(ZZRingElem, readline(io))
+    end
+end
+F = Rx(coeffs)
+coeffs = nothing; GC.gc()
+phase("F loaded: degree $(degree(F)), leading $(leading_coefficient(F))")
+@assert degree(F) == N && leading_coefficient(F) == 1
+
+for p in [100003, 100019, 100043]
+    Fq = change_coefficient_ring(GF(p), F)
+    sf = is_squarefree(Fq)
+    println("  F mod ", p, " squarefree: ", sf)
+    @assert sf "F not squarefree mod $p"
+end
+phase("squarefreeness reconfirmed")
+
+phase("factoring F over Z (may take a while)")
+fac = factor(F)
+phase("factorization done")
+degs = Int[]
+for (g, e) in fac
+    println("  factor of degree ", degree(g), " with multiplicity ", Int(e))
+    @assert Int(e) == 1 "non-squarefree factor"
+    append!(degs, [degree(g) for _ in 1:Int(e)])
+end
+println("  degree multiset: ", sort(degs))
+@assert sort(degs) == [1518, 1518, 1518, 3036, 3036] "factor degrees do not match the PSL(2,23) orbit structure"
+
+# pick an irreducible factor of degree 1518 and verify the exact division
+f1 = nothing
+for (g, e) in fac
+    if degree(g) == 1518
+        global f1 = g
+        break
+    end
+end
+@assert f1 !== nothing
+@assert is_irreducible(f1)
+q1, r1 = divrem(F, f1)
+@assert iszero(r1) "f_1 does not divide F"
+@assert f1 * q1 == F
+phase("exact division verified: F = f_1 * (F/f_1), deg f_1 = $(degree(f1))")
+println("  f_1 = (monic, degree 1518, $(length(string(constant_coefficient(f1))))-digit constant term)")
+open("f1.coeffs.txt", "w") do io
+    for j in 0:degree(f1)
+        println(io, coeff(f1, j))
+    end
+end
+phase("f_1 saved to f1.coeffs.txt")
+println("CERTIFICATE: G preserves the Galois-stable set of 1518 four-subsets (roots of f_1),")
+println("so G is intransitive on 4-subsets; M_24 and A_24 are transitive there; hence G = PSL(2,23).")
+println("DONE")

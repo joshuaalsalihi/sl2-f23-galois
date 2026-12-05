@@ -1,0 +1,16 @@
+# script: compute/psl23-unconditional-cert/07b-psl23-foursum-newton.jl
+# sha256: 1a6a81a7cbd07dbcac9b979c06dccafddd78a387ba65e58231530bfabfc2da1c
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-30T17:30:18-05:00
+# seconds: 24.1
+# exit: 0
+# ---
+PHASE     2.0 s: tvec loaded (10627 entries)
+  ee.txt exists: reusing the elementary symmetric functions
+PHASE     3.7 s: Newton stage done
+PHASE     3.9 s: F built (degree 10626, leading 1)
+  F mod 100003 squarefree: true
+  F mod 100019 squarefree: true
+  F mod 100043 squarefree: true
+PHASE     6.9 s: F saved to F4.coeffs.txt
+DONE 07b

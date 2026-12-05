@@ -1,0 +1,362 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage{igwriteup}
+\DeclareMathOperator{\PGL}{PGL}
+\addbibresource{refs.bib}
+
+\title{Smallest kernel-feasible separating invariant for the degree-24 $\mathrm{PSL}_2(\mathbb{F}_{23})$ certificate: a negative result for the 253-point route}
+\approach{psl23-separator-scoping}
+\checkoutid{deepseek-sep-scope-59d0cb}
+\supersedes{}
+\date{2026-12-01}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The unconditional certification of $\Gal(f/\Q) \cong \PSL_2(\F_{23})$ for the totally
+real degree-$24$ polynomial $f$ rests, in the recorded computation, on the exact
+degree-$10626$ resolvent of the sums of four roots and on one of its irreducible
+factors of degree $1518$.
+We ask whether a smaller separating invariant exists, at a scale the Lean kernel
+could check, and answer \emph{no} for every construction based on the $24$-point
+action, on $k$-subsets, or on the index-$253$ subgroup structure suggested by the
+arithmetic $1518 = 6 \cdot 253$ and $3036 = 12 \cdot 253$.
+Four results are recorded, all by exact finite group theory in GAP:
+\begin{enumerate}
+\item \emph{No subset level below $k = 4$ separates.} The orbit profiles of
+  $\PSL_2(\F_{23})$, $M_{24}$ and $A_{24}$ on $k$-subsets of the $24$ points
+  coincide for $k = 1, 2, 3$ (single orbit), and the smallest separating level is
+  $k = 4$, whose resolvent already has degree $10626$ and smallest separating
+  factor $1518$.
+\item \emph{The $253$-point route does not exist.} Although $\PSL_2(\F_{23})$
+  has three classes of subgroups of index $253$ (two $S_4$ and one $D_{24}$),
+  $M_{24}$ has no subgroup of index $253$ and $A_{24}$ has none either; there is
+  no $253$-point action to compare. The factor $253$ in $1518$ and $3036$ is
+  $[G : S_4]$, not the degree of a shared action.
+\item \emph{The $1518$ field has no intermediate subfield.} The setwise
+  stabilizer of a four-subset is a $V_4$ (order $4$) or a $C_2$ (order $2$), and
+  the $V_4$ has no proper overgroup inside $\PSL_2(\F_{23})$ other than the group
+  itself: $1518 = 6 \cdot 253$ is orbit-stabilizer arithmetic
+  ($[G:S_4]\cdot[S_4:V_4]$), not a subfield chain.
+\item \emph{A degree-$24$ class-count separator exists} but is not cheaper to
+  formalize: the number of conjugacy classes of cycle type $(1,1,11,11)$ is $5$
+  for $\PSL_2(\F_{23})$ and $1$ for both $M_{24}$ and $A_{24}$.
+\end{enumerate}
+The recommendation for the subsequent Lean proof is therefore to keep the
+degree-$1518$ four-sum factor as the separating object, and to reduce its kernel
+cost by certifying it through a modular factorisation plus a CRT reconstruction
+rather than by transcribing the $200$~MB resolvent.
+\end{abstract}
+
+\section{Context}
+
+Target D1 of the open-frontier report asks for a kernel-checked certificate
+checker turning explicit polynomial data into $\texttt{IsRealizable}\ \Q\ G$.
+The \nolinkurl{psl23-unconditional-cert} checkpoint supplied the first
+degree-$24$ instance: for the LMFDB field of label $24T7817$ it proves
+unconditionally that $G = \Gal(f/\Q)$ is conjugate to $\PSL_2(\F_{23})$
+\cite{psl23writeup}. The argument has three layers.
+
+The \emph{lower bound} uses that $f$ is irreducible with square discriminant
+(so $G \le A_{24}$) and that the reductions of $f$ modulo $400$ good primes
+exhibit the seven cycle types
+$1.23, 2^{12}, 3^{8}, 4^{6}, 6^{4}, 1^{2}.11^{2}, 12^{2}$.
+Since $23 \mid |G|$ forces primitivity at degree $24$, and the primitive groups
+of degree $24$ are $M_{24}$, $\PSL_2(\F_{23})$, $\PGL_2(\F_{23})$, $A_{24}$,
+$S_{24}$, the square discriminant excludes the last two and leaves
+$\{\PSL_2(\F_{23}), M_{24}, A_{24}\}$.
+
+The \emph{upper bound} is a resolvent: with $s(T) = \sum_{i \in T} r_i$ over the
+$4$-subsets $T$ of the roots,
+\[
+  F(X) = \prod_{|T| = 4} \bigl(X - s(T)\bigr) \in \Z[X]
+\]
+has degree $10626$ and factors over $\Z$ into irreducibles of degrees
+$1518, 1518, 1518, 3036, 3036$. Because $F$ is squarefree, the roots of one
+degree-$1518$ factor form a $G$-stable set of $1518$ four-subsets, so $G$ is
+intransitive on four-subsets, while $M_{24}$ and $A_{24}$ are transitive there.
+
+The recorded data for this certificate are large: the resolvent has $10627$
+coefficients of up to $34168$ decimal digits ($200.7$~MB), the factor $f_1$ has
+$1519$ coefficients of up to $4884$ digits ($4.1$~MB), and the intermediate
+power sums occupy another $225.6$~MB \cite{costmodel}.
+
+The present checkpoint does not redo any of that. It asks the design question
+that decides how the Lean formalization should proceed: \emph{is there a
+smaller separating invariant}, ideally one whose certificate data fit in the
+kernel? The arithmetic $1518 = 6\cdot 253$ and $3036 = 12 \cdot 253$ suggests
+that the four-subset structure is governed by an index-$253$ subgroup, and the
+hypothesis under test was that a $253$-point-based invariant separates the three
+candidates at a fraction of the cost.
+
+\section{Results}
+
+Throughout, $G_1$ denotes a point stabilizer of $\PSL_2(\F_{23})$ in its natural
+degree-$24$ action, of order $253$.
+
+\begin{conjecture}[The natural action and its orbit profiles]
+\label{prop:profiles}
+{\footnotesize\computed{compute/psl23-separator-scoping/01-action-landscape.jl}\par}
+In the natural degree-$24$ action:
+\begin{enumerate}
+\item $\PSL_2(\F_{23})$ has $\mu = 24$ as minimal faithful permutation degree and
+  is $2$-transitive; its orbit profiles on $k$-subsets are
+  \[
+    k=1,2,3:\ \text{single orbit};\quad
+    k=4:\ [1518,1518,1518,3036,3036];\quad
+    k=5:\ [6072]^{\times 7}.
+  \]
+\item $M_{24}$ is $5$-transitive and $A_{24}$ is $22$-transitive; both are
+  transitive on $k$-subsets for $k = 1, \dots, 5$.
+\item The set of cycle types on $24$ points is the same for all three groups:
+  every one of the $8$ cycle types of $\PSL_2(\F_{23})$ occurs in $M_{24}$ and in
+  $A_{24}$.
+\end{enumerate}
+\end{conjecture}
+
+\begin{conjecture}[No subset level below $k=4$ separates; the full landscape; \computed{compute/psl23-separator-scoping/03-subset-profile-landscape.jl}]
+\label{prop:landscape}
+For $k = 1, \dots, 12$ the orbit profiles of $\PSL_2(\F_{23})$ on $k$-subsets of
+the $24$ points are as in Table~\ref{tab:subsets}, and $M_{24}$ is intransitive
+on $k$-subsets exactly for $k \ge 6$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{c r r r l}
+\hline
+$k$ & $\binom{24}{k}$ & \#orbits & min orbit & separating \\
+\hline
+$1$  & $24$      & $1$   & $24$   & no \\
+$2$  & $276$     & $1$   & $276$  & no \\
+$3$  & $2024$    & $1$   & $2024$ & no \\
+$4$  & $10626$   & $5$   & $1518$ & \textbf{yes} \\
+$5$  & $42504$   & $7$   & $6072$ & yes \\
+$6$  & $134596$  & $34$  & $1012$ & yes \\
+$8$  & $735471$  & $143$ & $759$  & yes \\
+$12$ & $2704156$ & $494$ & $506$  & yes \\
+\hline
+\end{tabular}
+\caption{Orbit profiles of $\PSL_2(\F_{23})$ on $k$-subsets of the $24$ points.
+Only levels with a separating profile are listed beyond $k = 5$; at $k \ge 6$ the
+resolvent degree is $\binom{24}{k}$, so a small orbit no longer means a small
+certificate.}
+\label{tab:subsets}
+\end{table}
+
+Consequently:
+\begin{enumerate}
+\item no level $k \le 3$ separates $\PSL_2(\F_{23})$ from $M_{24}$ or $A_{24}$;
+\item the smallest separating level is $k = 4$, of total degree $10626$ and
+  smallest separating factor $1518$;
+\item at $k \ge 6$ the smallest orbit size drops ($1012$ at $k=6$, $759$ at
+  $k=8$, $506$ at $k=12$) but the resolvent degree grows to $134596$,
+  $735471$ and $2704156$ respectively.
+\end{enumerate}
+\end{conjecture}
+
+\begin{conjecture}[The index-$253$ subgroups]
+\label{prop:index253}
+{\footnotesize\computed{compute/psl23-separator-scoping/02-index253-substructure.jl}\par}
+$\PSL_2(\F_{23})$ has exactly five conjugacy classes of maximal subgroups, of
+indices $24, 253, 253, 253, 276$. The three index-$253$ classes have order $24$
+and structures $S_4, S_4, D_{24}$; each is transitive on the $24$ points, hence
+regular. The three corresponding $253$-point coset actions have distinct orbit
+profiles on pairs, with $13$, $13$ and $14$ orbits respectively.
+Moreover $M_{24}$ has no subgroup of index $253$: its maximal subgroup indices
+are $24, 276, 759, 1288, 1771, 2024, 3795, 40320, 1457280$, none of which
+divides $253$. Nor does $A_{24}$: the GAP library contains $9$ primitive groups
+of degree $253$, none of order $|A_{24}|$.
+\end{conjecture}
+
+\begin{conjecture}[No subfield chain through $253$]
+\label{prop:nosubfield}
+{\footnotesize\computed{compute/psl23-separator-scoping/07-subfield-lattice.jl}\par}
+The setwise stabilizer in $\PSL_2(\F_{23})$ of a four-subset of the $24$ points
+is a $V_4$ of order $4$ when the orbit has size $1518$ and a $C_2$ of order $2$
+when it has size $3036$. This $V_4$ is contained in no index-$253$ subgroup, and
+it has no proper overgroup inside $\PSL_2(\F_{23})$ at all.
+Hence $1518 = 6 \cdot 253$ is the orbit-stabilizer identity
+$[G : S_4]\cdot [S_4 : V_4] = 253 \cdot 6$ and does not express a chain of
+subfields.
+\end{conjecture}
+
+\begin{conjecture}[The cycle types alone cannot separate]
+\label{prop:cycletypes}
+{\footnotesize\computed{compute/psl23-separator-scoping/04-order-and-classification-fallbacks.jl}\par}
+Let $S$ be the set of the eight cycle types of $f$ modulo good primes.
+\begin{enumerate}
+\item None of the five maximal subgroups of $\PSL_2(\F_{23})$ contains elements
+  of all eight types ($253$ misses $5$ of them, the two $S_4$ miss $4$, $D_{24}$
+  misses $2$, $D_{22}$ misses $5$).
+\item The least common multiple of the certified element orders
+  $23, 2, 3, 4, 6, 11, 12$ is $3036$, so the arithmetic only certifies
+  $3036 \mid |G|$, and the factor $2$ together with the identification remains.
+\item The transitivity orders are $2$ for $\PSL_2(\F_{23})$, $5$ for $M_{24}$
+  and $\ge 5$ for $A_{24}$, but the recorded cycle types of $f$ contain no
+  $5$-cycle, so transitivity is not separately visible.
+\item $\PSL_2(\F_{23})$ has $14$ irreducible characters, of degrees
+  $1, 11, 11, 22, 22, 22, 22, 22, 23, 24, 24, 24, 24, 24$, whose squares sum to
+  $6072$. The orbit sizes $1518$ and $3036$ are not character degrees.
+\end{enumerate}
+\end{conjecture}
+
+\begin{conjecture}[A degree-$24$ class-count separator]
+\label{prop:classcount}
+{\footnotesize\computed{compute/psl23-separator-scoping/08-class-count-separator.jl}\par}
+The number of conjugacy classes of each cycle type separates the three groups at
+degree $24$: the type $1^{2}.11^{2}$ occurs in $5$ classes of
+$\PSL_2(\F_{23})$ and in $1$ class of $M_{24}$ and of $A_{24}$, and the type
+$12^{2}$ occurs in $2$ classes of $\PSL_2(\F_{23})$ and in $1$ class of each
+other group.
+The generic bound from $S_{24}$ does not see this: the count
+$24!/(11^2 \cdot 2!)$ of permutations of type $1^2.11^2$ is of order $10^{21}$.
+\end{conjecture}
+
+\begin{conjecture}[The cost model]
+\label{prop:cost}
+{\footnotesize\computed{compute/psl23-separator-scoping/05-cost-model.jl}\par}
+The recorded certificate data measure: the resolvent $F$ has $10627$
+coefficients of at most $34168$ digits ($200.7$~MB), one degree-$1518$ factor
+$f_1$ has $1519$ coefficients of at most $4884$ digits ($4.1$~MB), and the power
+sums $t_m$ occupy $225.6$~MB. From the certified root bound $|r_i| \le 4000$ the
+coefficient bound for a degree-$d$ factor of the $k$-subset resolvent is
+$\binom{d}{j}(4000k)^j$, giving $10^{6382}$ for $d = 1518$, $k = 4$ --- a factor
+$1.3$ above the true maximal size in the exponent.
+The symmetric-function stage of the $k=4$ resolvent performs about
+$5 \cdot 10626^2 = 5.6 \cdot 10^{8}$ big-integer multiplications; the recorded
+FLINT run took $163$ seconds.
+\end{conjecture}
+
+\section{Proofs}
+
+\paragraph{Proposition~\ref{prop:profiles} and Proposition~\ref{prop:landscape}.}
+All orbit profiles are computed by breadth-first search on the finite
+$G$-sets, with the group generated by the images of GAP's generators on
+$1, \dots, 24$. Each BFS asserts that the orbit sizes sum to the cardinality of
+the set, so a silently empty run cannot pass. The $k = 1, \dots, 5$ values at
+$k \le 5$ reproduce the recorded profile $[1518,1518,1518,3036,3036]$ of the
+degree-$10626$ resolvent \cite{psl23writeup}, and $M_{24}$ and $A_{24}$ give the
+single orbit $[ \binom{24}{k} ]$ for $k \le 5$, as they must: $M_{24}$ is
+$5$-transitive and $A_{24}$ is $22$-transitive. For $k \ge 6$ the profiles are
+computed with a combinadic-ranked BFS whose visited array has size
+$\binom{24}{k}$; the $k=4$ case is cross-checked against the recorded value, and
+the partition identity is asserted at every level. The $M_{24}$ profiles
+$[21252, 113344]$ at $k=6$ and $[6072, 340032]$ at $k=7$ show that $M_{24}$,
+though $5$-transitive, is not $\binom{24}{k}$-homogeneous for large $k$; this is
+the second separating family, but its degree is at least $134596$.
+
+\paragraph{Proposition~\ref{prop:index253}.}
+The maximal subgroups are enumerated with GAP's
+$\texttt{MaximalSubgroupClassReps}$. For $\PSL_2(\F_{23})$ the five indices are
+$24, 253, 253, 253, 276$ and the three index-$253$ classes are recognised as
+$S_4, S_4, D_{24}$ by $\texttt{StructureDescription}$; the two $S_4$ are
+verified isomorphic to $S_4$ by \texttt{IsomorphismGroups}. Each of the three is
+transitive on the $24$ points, i.e.\ regular, so the $24$-point action is the
+action on the cosets of the point stabilizer of order $253$, not of these
+subgroups. The three $253$-point coset actions are computed explicitly: the
+cosets of each subgroup are indexed by a canonical element, the images of the
+generators are verified to be bijections of the $253$ cosets, and the pair
+profiles $[506,759,759,1012,1518,3036^{\times 7},6072]$ (twice) and
+$[759,759,1518^{\times 4},3036^{\times 8}]$ are the orbit decompositions.
+For $M_{24}$ the maximal indices listed above were computed in the same way; a
+subgroup of index $253$ would lie in a maximal subgroup of index dividing $253$,
+i.e.\ of index $11$, $23$ or $253$, and none of the nine maximal indices divides
+$253$. For $A_{24}$ a subgroup of index $253$ would give a transitive, hence
+faithful (as $A_{24}$ is simple) action of degree $253$; the GAP primitive-group
+library of degree $253$ contains $9$ groups, none of order
+$|A_{24}| = 24!/2$, and a transitive action of the simple group of degree
+$253 = 11 \cdot 23$ is primitive unless there is a block system of size $11$ or
+$23$, which the order count excludes.
+
+\paragraph{Proposition~\ref{prop:nosubfield}.}
+The setwise stabilizer of $\{1,2,3,4\}$ is computed with GAP's
+$\texttt{Stabilizer}(G, \{1,2,3,4\}, \texttt{OnSets})$ and has order $4$ with
+structure $C_2 \times C_2$; the $3036$-orbits have stabilizer order $2$. Testing
+$\texttt{IsSubgroup}(V_4, S_4)$ for the three order-$24$ maximals returns false
+for all three. Enumerating the $23$ conjugacy classes of subgroups of
+$\PSL_2(\F_{23})$ and retaining those containing the $V_4$ returns exactly one
+class, the group itself, so the $V_4$ is self-normalizing up to conjugation and
+the degree-$1518$ field has no proper intermediate subfield within the
+corresponding tower.
+
+\paragraph{Proposition~\ref{prop:cycletypes}.}
+The maximal subgroups are tested against the eight cycle types of $f$ by
+enumerating the cycle types of each maximal subgroup's classes. Each of the five
+misses at least two certified types. The order lcm is computed from the seven
+certified orders. The transitivity orders are computed by counting orbits on
+ordered tuples of distinct points for $t = 1, \dots, 5$, giving $2$ for
+$\PSL_2(\F_{23})$ (it is $2$-transitive but not $3$-transitive on ordered
+triples; cf.\ the orbit size $2024 = \binom{24}{3}$ on unordered triples) and
+$5$ for both $M_{24}$ and $A_{24}$. The character degrees are read from the GAP
+character table of $\PSL_2(\F_{23})$.
+
+\paragraph{Proposition~\ref{prop:classcount}.}
+The class counts are obtained by running over the conjugacy classes of each group
+and tabulating the cycle type of a representative; the total is asserted to be
+the class number ($14$ for $\PSL_2(\F_{23})$, $26$ for $M_{24}$). The comparison
+of the counts is the content. The $S_{24}$ count of a cycle type is
+$24!/\prod_i i^{m_i} m_i!$, recorded to show that the combinatorial bound is
+vacuous.
+
+\paragraph{Proposition~\ref{prop:cost}.}
+The file sizes and digit counts are measured on the recorded ``\texttt{.txt}''
+data of \nolinkurl{compute/psl23-unconditional-cert} read-only. The coefficient
+bound is $\binom{d}{j}(4000k)^j$ over $j = 0, \dots, d$, using the certified
+root bound $|r_i| \le 4000$ of the recorded Sturm count. The multiplication
+count is the number of full-length convolutions in the $S_4$ cycle-index
+identity, five, times $N^2$.
+
+\section{Failed attempts and obstructions}
+
+\begin{itemize}
+\item \emph{The $253$-point route (refuted).}
+  The proposal that the four-subset structure is governed by a $253$-point action
+  is false as stated. The $253$ in $1518 = 6\cdot 253$ and $3036 = 12 \cdot 253$
+  is the index of the three maximal $S_4$/$D_{24}$ subgroups, and $1518$ and
+  $3036$ are obtained from it by multiplying by $[S_4 : V_4] = 6$ and
+  $[S_4 : C_2] = 12$ respectively. Since $M_{24}$ and $A_{24}$ have no subgroup
+  of index $253$ at all, no $253$-point invariant can be compared across the
+  three candidates.
+\item \emph{The subfield route through degree $253$ (refuted).}
+  Even inside $\PSL_2(\F_{23})$, the $V_4$ stabilizer of a four-subset is not
+  contained in any index-$253$ subgroup and has no proper overgroup, so the
+  degree-$1518$ field does not sit above a degree-$253$ field. The
+  divisibility $253 \mid 1518$ is therefore not a containment relation for the
+  specific subset chosen; it is a statement about conjugacy classes.
+\item \emph{The transitivity route.}
+  A certified $5$-transitivity statement separates $M_{24}$ from
+  $\PSL_2(\F_{23})$, but the recorded cycle types of $f$ contain no $5$-cycle,
+  so this needs new arithmetic on $f$, not a re-reading of the certificate.
+\item \emph{The class-count route (found, but not cheap to formalize).}
+  The degree-$24$ class-count separator of
+  Proposition~\ref{prop:classcount} works, but certifying it in Lean requires a
+  class-list computation over the abstract group, which at present is at least as
+  expensive as the resolvent route and does not reuse the recorded data.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}
+\item \emph{Keep the degree-$1518$ factor as the separating object.} It is the
+  smallest separating factor at the smallest separating level, and no invariant
+  of the $24$-point action below it exists
+  (Propositions~\ref{prop:landscape} and~\ref{prop:index253}).
+\item \emph{Reduce its kernel cost by modular certification.} Rather than
+  transcribing $F$, certify: (i) the modular factorization of $F$ at several
+  primes, each a small computation; (ii) a CRT reconstruction of $f_1$ from those
+  factorizations with the rigorous coefficient bound
+  $\binom{1518}{j} 16000^j$; (iii) the exact division $F = f_1 (F/f_1)$ modulo
+  those primes, which is a linear check. The recorded
+  \nolinkurl{08b-psl23-resolvent-crt.jl} implements exactly this reconstruction
+  outside Lean.
+\item \emph{Certify the orbit bridge hypotheses.} The Lean consumer
+  \nolinkurl{InverseGalois.orbitSizes_eq_map_natDegree_of_resolvent} needs the
+  product identity over the splitting field, the squarefreeness of $F$, and the
+  injectivity of $T \mapsto s(T)$; the last two are modular statements at the
+  recorded primes $100003, 100019, 100043$.
+\end{enumerate}
+
+\printbibliography
+\end{document}

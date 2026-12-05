@@ -1,0 +1,54 @@
+# script: compute/psl23-unconditional-cert/02-psl23-lower-bound.jl
+# sha256: 89aa352424076ee86ee4adfeb5888a784a8a42b8d0c512bf964197bc2d8a54bc
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-27T02:27:35-05:00
+# seconds: 29.7
+# exit: 0
+# ---
+
+=== Part A: irreducibility and discriminant ===
+  f irreducible over Q (FLINT): true
+  disc(f) has 1729 digits;  disc(f) is a perfect square: true
+  => the Galois group G acts on the 24 roots with only even permutations: G <= A_24
+
+=== Part B: Frobenius cycle types (factorization types of f mod q, q not dividing disc(f)) ===
+  good primes tested: 400   distinct cycle types seen: 7
+  type 1.23       occurrences: 36
+  type 1^2.11^2   occurrences: 188
+  type 12^2       occurrences: 73
+  type 6^4        occurrences: 31
+  type 4^6        occurrences: 30
+  type 3^8        occurrences: 36
+  type 2^12       occurrences: 6
+  all seven required cycle types occur: OK
+
+=== Part C: the transitive subgroups of A_24 containing all seven types ===
+  (i) imprimitive exclusion: for a block size b | 24 with b in 2..12, the order divides
+      (b!)^(24/b)*(24/b)! with b, 24/b < 23; 23 is prime, hence 23 does not divide it.
+      So every transitive subgroup of S_24 of order divisible by 23 is primitive.
+  (ii) GAP's primitive-groups library, degree 24: 5 groups:
+    order 244823040   G <= A_24: true   contains all 7 types: true   GAP: "M24"
+    order 6072   G <= A_24: true   contains all 7 types: true   GAP: "PSL(2,23)"
+    order 12144   G <= A_24: false   contains all 7 types: true   GAP: "PSL(2,23) : C2"
+    order 310224200866619719680000   G <= A_24: true   contains all 7 types: true   GAP: "A24"
+    order 620448401733239439360000   G <= A_24: false   contains all 7 types: true   GAP: "S24"
+  candidates with G <= A_24 and all seven cycle types: 3
+    order 244823040   M24
+    order 6072   PSL(2,23)
+    order 310224200866619719680000   A24
+  => G is conjugate to one of PSL(2,23), M_24, A_24
+
+=== Part D: orbit structures of PSL(2,23) vs M_24 and A_24 ===
+  PSL(2,23) on oriented triples: orbit sizes [2024, 2024]
+  PSL(2,23) on 4-subsets:        orbit sizes [1518, 1518, 1518, 3036, 3036]
+  PSL(2,23) on 5-subsets:        orbit sizes [6072, 6072, 6072, 6072, 6072, 6072, 6072]
+  M_24 on oriented triples:      orbit sizes [4048]
+  M_24 on 4-subsets:             orbit sizes [10626]
+  M_24 on 5-subsets:             orbit sizes [42504]
+  A_24 on oriented triples:      orbit sizes [4048]
+  A_24 on 4-subsets:             orbit sizes [10626]
+  A_24 on 5-subsets:             orbit sizes [42504]
+  => M_24 and A_24 are transitive on oriented triples and on 4- and 5-subsets;
+     PSL(2,23) is intransitive on oriented triples and on 4-subsets.
+
+ALL LOWER-BOUND COMPUTATIONS DONE (UNCONDITIONAL)

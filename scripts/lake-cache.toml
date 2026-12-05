@@ -1,0 +1,10 @@
+# Lake system config (pass with LAKE_CONFIG) for Tau Ceti's TRUSTED public cache: outputs of
+# clean nightly builds of tagged commits only, read anonymously. See Tau Ceti's
+# docs/cache-infrastructure.md, "Trusted channel".
+cache.defaultService = "tauceti-trusted"
+
+[[cache.service]]
+name = "tauceti-trusted"
+kind = "s3"
+artifactEndpoint = "https://trusted-cache.taucetiproject.org/artifacts"
+revisionEndpoint = "https://trusted-cache.taucetiproject.org/revisions"

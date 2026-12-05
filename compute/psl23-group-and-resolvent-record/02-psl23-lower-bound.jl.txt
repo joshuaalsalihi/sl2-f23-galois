@@ -1,0 +1,222 @@
+# 02-psl23-lower-bound.jl
+#
+# What:
+#   Unconditional LOWER bound for G = Gal(f/Q) for the degree-24 polynomial f of
+#   compute/sl2-1mod8-7mod8-criterion/03-psl23-field.gp (LMFDB 24.24.112...056.1).
+#   Establishes, with NO external group-label input:
+#     (A) f is irreducible over Q (FLINT) and disc(f) is a perfect square, so
+#         G <= A_24 (G acts on the 24 roots = the 24 embeddings of K);
+#     (B) the factorization types of f modulo many good primes q (q not dividing
+#         disc(f)); these are Frobenius cycle types of G in its degree-24 action;
+#         the seven types 1.23, 2^12, 3^8, 4^6, 6^4, 1^2.11^2, 12^2 all occur;
+#     (C) GAP: every transitive subgroup of A_24 containing these cycle types is
+#         conjugate to PSL(2,23), M_24 or A_24.  Two-step proof: (i) an
+#         imprimitive transitive subgroup of S_24 has order dividing
+#         (b!)^(24/b)*(24/b)! with b,24/b in {2,..,12}; since 23 does not divide
+#         either factorial, 23 cannot divide the order, so any group with a
+#         23-element is primitive; (ii) GAP's primitive-groups library contains
+#         exactly five primitive groups of degree 24: M_24, PSL(2,23),
+#         PGL(2,23) = PSL(2,23).2, A_24, S_24; all five contain all seven
+#         observed cycle types, and the two with odd permutations (PGL(2,23),
+#         S_24) are excluded by the square discriminant.
+#     (D) orbit structure of PSL(2,23) in degree 24 (P^1(F_23)), used by the
+#         upper-bound certificate: pairs 1 orbit; triples 1 orbit of size 2024;
+#         oriented triples 2 orbits of size 2024; 4-subsets 5 orbits of sizes
+#         1518,1518,1518,3036,3036; 5-subsets 7 orbits of size 6072; while
+#         M_24 and A_24 are transitive on 4-subsets and 5-subsets (they are
+#         5-transitive and 22-transitive respectively).
+#
+# Grounds: UNCONDITIONAL.  FLINT integer polynomial arithmetic and
+#   factorization; GAP 4.16.0 group databases/permutation-group algorithms.
+
+using Oscar
+const GAPL = GAP.Globals
+
+R, y = polynomial_ring(ZZ, "y")
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 +
+    15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 +
+    9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 -
+    19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 +
+    23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 -
+    15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 +
+    4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 -
+    778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 +
+    61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 -
+    1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y -
+    1004854847578073077040514069862155780231571628782661459360175650444200
+
+println("=== Part A: irreducibility and discriminant ===")
+irr = is_irreducible(f)
+println("  f irreducible over Q (FLINT): ", irr)
+@assert irr "f is not irreducible"
+Df = discriminant(f)
+println("  disc(f) has ", ndigits(Df), " digits;  disc(f) is a perfect square: ", is_square(Df))
+@assert is_square(Df) "disc(f) is not a square, so G is not contained in A_24"
+println("  => the Galois group G acts on the 24 roots with only even permutations: G <= A_24")
+println()
+
+println("=== Part B: Frobenius cycle types (factorization types of f mod q, q not dividing disc(f)) ===")
+function cycle_type_q(q)
+    Fq = GF(q); Rq, _ = polynomial_ring(Fq, "x")
+    fq = change_coefficient_ring(Fq, f)
+    fac = factor(fq)
+    degs = Int[]
+    for (g, e) in fac
+        append!(degs, fill(degree(g), Int(e)))
+    end
+    return sort(degs)
+end
+targets = Dict(
+    "1.23"       => [1, 23],
+    "1^2.11^2"   => [1, 1, 11, 11],
+    "12^2"       => [12, 12],
+    "6^4"        => fill(6, 4),
+    "4^6"        => fill(4, 6),
+    "3^8"        => fill(3, 8),
+    "2^12"       => fill(2, 12),
+)
+found = Dict{String, Int}(k => 0 for k in keys(targets))
+seen_types = Set{Vector{Int}}()
+nq = 0
+q = 2
+while nq < 400
+    global q, nq
+    q = q == 2 ? 3 : q + 2
+    while !is_prime(q)
+        global q = q + 2
+    end
+    if Df % q == 0
+        continue
+    end
+    global nq += 1
+    ct = cycle_type_q(q)
+    push!(seen_types, ct)
+    for (name, t) in targets
+        if ct == t
+            found[name] += 1
+        end
+    end
+end
+println("  good primes tested: ", nq, "   distinct cycle types seen: ", length(seen_types))
+for name in ["1.23", "1^2.11^2", "12^2", "6^4", "4^6", "3^8", "2^12"]
+    println("  type ", rpad(name, 10), " occurrences: ", found[name])
+    @assert found[name] > 0 "cycle type $name did not occur"
+end
+println("  all seven required cycle types occur: OK")
+println()
+
+println("=== Part C: the transitive subgroups of A_24 containing all seven types ===")
+# (i) no imprimitive transitive group of degree 24 has order divisible by 23
+for b in 2:12
+    if 24 % b == 0
+        @assert 23 > b && 23 > 24 ÷ b
+    end
+end
+println("  (i) imprimitive exclusion: for a block size b | 24 with b in 2..12, the order divides")
+println("      (b!)^(24/b)*(24/b)! with b, 24/b < 23; 23 is prime, hence 23 does not divide it.")
+println("      So every transitive subgroup of S_24 of order divisible by 23 is primitive.")
+prims = GAPL.AsList(GAPL.AllPrimitiveGroups(GAPL.NrMovedPoints, 24))
+println("  (ii) GAP's primitive-groups library, degree 24: ", length(prims), " groups:")
+function permvec24(g)
+    lp = Vector{Int}(GAPL.ListPerm(g)); n = length(lp)
+    p = collect(1:24); for i in 1:min(n, 24); p[i] = lp[i]; end
+    return p
+end
+function cycle_type_of_perm(p::Vector{Int})
+    n = length(p); seen = falses(n); lens = Int[]
+    for i in 1:n
+        if !seen[i]
+            j = i; len = 0
+            while !seen[j]; seen[j] = true; j = p[j]; len += 1; end
+            push!(lens, len)
+        end
+    end
+    return sort(lens)
+end
+function group_cycle_types(G)
+    cts = Set{Vector{Int}}()
+    for c in GAPL.AsList(GAPL.ConjugacyClasses(G))
+        push!(cts, cycle_type_of_perm(permvec24(GAPL.Representative(c))))
+    end
+    return cts
+end
+A24 = GAPL.AlternatingGroup(24)
+candidates = []
+for G in prims
+    o = string(GAPL.Order(G))
+    inA = GAPL.IsSubgroup(A24, G)
+    cts = group_cycle_types(G)
+    haveall = all(t in cts for t in values(targets))
+    println("    order ", o, "   G <= A_24: ", inA, "   contains all 7 types: ", haveall, "   ", GAPL.StructureDescription(G))
+    if inA && haveall
+        push!(candidates, (o, string(GAPL.StructureDescription(G)), G))
+    end
+end
+println("  candidates with G <= A_24 and all seven cycle types: ", length(candidates))
+for (o, sd, G) in candidates
+    println("    order ", o, "   ", sd)
+end
+@assert length(candidates) == 3 "unexpected number of candidates"
+@assert sort([c[2] for c in candidates]) == ["A24", "M24", "PSL(2,23)"]
+println("  => G is conjugate to one of PSL(2,23), M_24, A_24")
+println()
+
+println("=== Part D: orbit structures of PSL(2,23) vs M_24 and A_24 ===")
+PSL = GAPL.PSL(2, 23)
+M24 = GAPL.MathieuGroup(24)
+function orbits_on(domain::Vector{T}, act::Function, gens) where {T}
+    unseen = Set(domain); orbs = Vector{Vector{T}}()
+    while !isempty(unseen)
+        x = first(unseen); orb = [x]; delete!(unseen, x); queue = [x]
+        while !isempty(queue)
+            zz = pop!(queue)
+            for g in gens
+                z = act(g, zz)
+                if z in unseen
+                    delete!(unseen, z); push!(orb, z); push!(queue, z)
+                end
+            end
+        end
+        push!(orbs, orb)
+    end
+    return orbs
+end
+gens_of(G) = [permvec24(g) for g in GAPL.AsList(GAPL.GeneratorsOfGroup(G))]
+function canon_rot(a, b, c)
+    return minimum([(a, b, c), (b, c, a), (c, a, b)])
+end
+otrip = unique(vcat([canon_rot(a, b, c) for a in 1:24 for b in (a+1):24 for c in (b+1):24],
+                    [canon_rot(a, c, b) for a in 1:24 for b in (a+1):24 for c in (b+1):24]))
+q4 = [(a, b, c, d) for a in 1:24 for b in (a+1):24 for c in (b+1):24 for d in (c+1):24]
+q5 = [(a, b, c, d, e) for a in 1:24 for b in (a+1):24 for c in (b+1):24 for d in (c+1):24 for e in (d+1):24]
+act_ot(g, t) = canon_rot(g[t[1]], g[t[2]], g[t[3]])
+act_q4(g, t) = (v = sort([g[t[1]], g[t[2]], g[t[3]], g[t[4]]]); (v[1], v[2], v[3], v[4]))
+act_q5(g, t) = (v = sort([g[t[1]], g[t[2]], g[t[3]], g[t[4]], g[t[5]]]); (v[1], v[2], v[3], v[4], v[5]))
+gPSL = gens_of(PSL); gM = gens_of(M24); gA = gens_of(A24)
+oPSL4 = sort([length(o) for o in orbits_on(q4, act_q4, gPSL)])
+oPSL5 = sort([length(o) for o in orbits_on(q5, act_q5, gPSL)])
+oPSLot = sort([length(o) for o in orbits_on(otrip, act_ot, gPSL)])
+println("  PSL(2,23) on oriented triples: orbit sizes ", oPSLot)
+println("  PSL(2,23) on 4-subsets:        orbit sizes ", oPSL4)
+println("  PSL(2,23) on 5-subsets:        orbit sizes ", oPSL5)
+oM4 = sort([length(o) for o in orbits_on(q4, act_q4, gM)])
+oM5 = sort([length(o) for o in orbits_on(q5, act_q5, gM)])
+oMot = sort([length(o) for o in orbits_on(otrip, act_ot, gM)])
+println("  M_24 on oriented triples:      orbit sizes ", oMot)
+println("  M_24 on 4-subsets:             orbit sizes ", oM4)
+println("  M_24 on 5-subsets:             orbit sizes ", oM5)
+oA4 = sort([length(o) for o in orbits_on(q4, act_q4, gA)])
+oA5 = sort([length(o) for o in orbits_on(q5, act_q5, gA)])
+oAot = sort([length(o) for o in orbits_on(otrip, act_ot, gA)])
+println("  A_24 on oriented triples:      orbit sizes ", oAot)
+println("  A_24 on 4-subsets:             orbit sizes ", oA4)
+println("  A_24 on 5-subsets:             orbit sizes ", oA5)
+@assert oPSLot == [2024, 2024]
+@assert oPSL4 == [1518, 1518, 1518, 3036, 3036]
+@assert oPSL5 == fill(6072, 7)
+@assert oMot == [4048] && oM4 == [10626] && oM5 == [42504]
+@assert oAot == [4048] && oA4 == [10626] && oA5 == [42504]
+println("  => M_24 and A_24 are transitive on oriented triples and on 4- and 5-subsets;")
+println("     PSL(2,23) is intransitive on oriented triples and on 4-subsets.")
+println()
+println("ALL LOWER-BOUND COMPUTATIONS DONE (UNCONDITIONAL)")

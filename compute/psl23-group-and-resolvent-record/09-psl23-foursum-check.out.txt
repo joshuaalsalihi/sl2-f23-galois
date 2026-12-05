@@ -1,0 +1,13 @@
+# script: compute/psl23-unconditional-cert/09-psl23-foursum-check.jl
+# sha256: b9fd53112faea119874cdf6f033f5f6f75d5aefca986fb356daa56b1899828e1
+# tools: Julia 1.13.4, Oscar 1.8.2
+# date: 2026-11-30T18:08:52-05:00
+# seconds: 13.1
+# exit: 0
+# ---
+PHASE     0.6 s: split prime found: p = 2147465473 with 24 roots
+PHASE     0.7 s: 10626 four-sums computed in F_p
+PHASE     2.1 s: product tree done: degree 10626
+PHASE     3.1 s: F loaded and reduced mod p
+PHASE     3.1 s: INDEPENDENT CHECK PASSED: F mod p equals the direct enumeration of the 10626 four-sums
+DONE
