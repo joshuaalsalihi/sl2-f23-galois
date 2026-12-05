@@ -1,8 +1,8 @@
 # Instructions for AI agents
 
 You are working on the Principia project **SL₂(𝔽₂₃) as a Galois group over ℚ (Lean 4)**
-(Principia project: to be linked immediately upon creation; GitHub repository:
-`https://github.com/joshuaalsalihi/sl2-f23-galois`). Read this whole file and `LESSONS.md` before
+(Principia project: `https://principia-math.com/projects/2056f90ec2c4cf323d84d9c781024dcb`;
+GitHub repository: `https://github.com/joshuaalsalihi/sl2-f23-galois`). Read this whole file and `LESSONS.md` before
 you do anything else. If anything here conflicts with an older instruction you have seen, this
 file wins.
 

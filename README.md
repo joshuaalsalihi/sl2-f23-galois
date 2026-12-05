@@ -5,6 +5,8 @@ Galois extension of `ℚ`: `Sl2F23Galois.sl2_f23_isRealizable` in [`Challenge.le
 with axioms ⊆ `[propext, Classical.choice, Quot.sound]`, checked by `lake comparator`
 ([Comparator](https://github.com/leanprover/comparator)) against a future `Solution.lean`.
 
+**Principia project:** [`https://principia-math.com/projects/2056f90ec2c4cf323d84d9c781024dcb`](https://principia-math.com/projects/2056f90ec2c4cf323d84d9c781024dcb)
+
 **Status:** *open* (master global-to-local reduction *proved (Lean)*; 10 open leaf targets remain
 in [`Targets.lean`](Targets.lean)). For $\mathrm{SL}_2(\mathbb{F}_\ell)$, the published
 literature covers $\ell = 5, 7, 11$ (Sonn, Mestre, Klüners) and $\ell = 13, 19$ (Karabiyik,
@@ -58,6 +60,7 @@ only) as `Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing`:
 | `Sl2F23Galois/Sl2SnapEndgame.lean` | Alternative Route B faithful degree-48 coset model of `SL₂(𝔽₂₃)` | *proved (Lean)* |
 | `Sl2F23Galois/Fidelity/HilbertSymbol.lean` | Machine-checked fidelity check of `TauCeti.hilbertSymbol` vs HassePrinciple | *proved (Lean)* |
 | `Targets.lean` | The 10 exact open leaf targets + sorry-free end-to-end assembly | *open* |
+| `Solution.lean` | Comparator entry point matching `Challenge.lean` verbatim (inherits `Targets.lean` `sorry`s until closed) | *open* |
 | `LEDGER.md` | Machine-generated declaration & axiom audit ledger (`scripts/Ledger.lean`) | Auto-generated |
 | `FIDELITY.md` | Fidelity audit of intermediate Tau Ceti definitions + soundness note | Living doc |
 | `LESSONS.md` | Battle-tested Lean 4.37 / Tau Ceti / `f₂₃` lessons and dead ends | Living doc |

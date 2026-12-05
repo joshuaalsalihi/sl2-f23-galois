@@ -1,6 +1,6 @@
 name = "sl2-f23-galois"
 version = "0.1.0"
-defaultTargets = ["Sl2F23Galois", "Challenge", "Targets"]
+defaultTargets = ["Sl2F23Galois", "Challenge", "Targets", "Solution"]
 
 # Tau Ceti (https://github.com/TauCetiProject/TauCeti), pinned to a nightly-verified,
 # security-audited snapshot tag, as its README requires of dependents. Mathlib comes in
@@ -37,3 +37,8 @@ name = "Challenge"
 # Intermediate targets: exact statements, each a deliberate `sorry`.
 [[lean_lib]]
 name = "Targets"
+
+# Solution assembly (matches Challenge.lean verbatim for `lake comparator`; currently inherits
+# `sorryAx` only from the open leaf targets in `Targets.lean`).
+[[lean_lib]]
+name = "Solution"

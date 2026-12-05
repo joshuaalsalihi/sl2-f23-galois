@@ -33,12 +33,12 @@ sources:
 status:
   scope: >-
     OPEN. The single challenge target `Sl2F23Galois.sl2_f23_isRealizable` is not yet proved
-    unconditionally, so there is no `Solution.lean` yet. The verified library `Sl2F23Galois.*`
-    contains 650 declarations (127 public theorems) across 13 modules with 0 `sorry`s and axioms
-    strictly in `[propext, Classical.choice, Quot.sound]`, including the complete machine-checked
-    global-to-local reduction `Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing`
-    (`Sl2F23Galois/EmbeddingReduction.lean`). The remaining 10 open leaf targets are stated
-    explicitly in `Targets.lean` and assembled into `sl2_f23_isRealizable_from_targets`.
+    unconditionally: `Solution.lean` assembles the machine-checked reduction
+    (`Sl2F23Galois/EmbeddingReduction.lean`) with the 10 open leaf targets in `Targets.lean`, so
+    `lake comparator` verifies exact statement alignment while honestly rejecting `sorryAx` until
+    those 10 leaf targets are discharged. The verified library `Sl2F23Galois.*` itself contains
+    650 declarations (127 public theorems) across 13 modules with 0 `sorry`s and axioms strictly
+    in `[propext, Classical.choice, Quot.sound]`.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
