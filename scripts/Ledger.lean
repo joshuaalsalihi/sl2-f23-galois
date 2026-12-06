@@ -28,6 +28,7 @@ import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
 import Sl2F23Galois.EmbeddingReduction
+import Sl2F23Galois.LocalBrauerBridge
 import Sl2F23Galois.Fidelity.HilbertSymbol
 import Targets
 
@@ -52,6 +53,7 @@ open Lean Elab Command in
     `Sl2F23Galois.Sl2SnapEndgame,
     `Sl2F23Galois.TauCetiInputs,
     `Sl2F23Galois.EmbeddingReduction,
+    `Sl2F23Galois.LocalBrauerBridge,
     `Sl2F23Galois.Fidelity.HilbertSymbol
   ]
   let mut lines : Array String := #[

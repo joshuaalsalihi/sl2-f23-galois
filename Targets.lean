@@ -16,6 +16,7 @@ import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Psl23TotallyReal
+import Sl2F23Galois.LocalBrauerBridge
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -85,8 +86,8 @@ vanishes. -/
 theorem infiniteInvAt_eq_zero_of_isTotallyReal
     (r : GaloisRealization ℚ (PSL2 23))
     (hreal : letI := r.to_field; NumberField.IsTotallyReal r.L) :
-    ∀ w : InfinitePlace ℚ, infiniteInvAt ℚ w (sl2_23_brauerClass r) = 0 := by
-  sorry
+    ∀ w : InfinitePlace ℚ, infiniteInvAt ℚ w (sl2_23_brauerClass r) = 0 :=
+  infiniteInvAt_sl2_23_eq_zero_of_isTotallyReal r hreal
 
 /-- **T2b. Unramified odd primes of `f₂₃`.**
 At every odd finite place `v` of `ℚ` not above `{7, 13, 23, 47, 61, 113}`, the extension

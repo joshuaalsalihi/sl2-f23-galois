@@ -42,8 +42,8 @@ Statuses:
 | Localization `Br K → ⨁_v Br K_v` & sum formula | `TauCeti.ClassFieldTheory.brLocalization`, `sumLocalInv_brLocalization_eq_zero` | textbook (Milne, *Class Field Theory* VIII) | **read** (Claude Code, 2026-12-04; Antigravity, 2026-12-05): `brLocalization` applies `brBaseChange` to every `v.adicCompletion K` and `w.Completion`; `sumLocalInv` sums `finiteInvAt` + `infiniteInvAt` in `ℚ/ℤ` |
 | Places of `ℚ` | `HeightOneSpectrum (𝓞 ℚ)`, `InfinitePlace ℚ` | Mathlib `HeightOneSpectrum`, `InfinitePlace` vs HassePrinciple `ℚ_[p]` / `ℝ` | **open**: compare `v.adicCompletion ℚ ≃ ℚ_[p]` and local isotropy against HassePrinciple |
 | Local Hasse invariant of a quadratic form | `TauCeti.RegularFormClass.localHasse` | HassePrinciple `hasseMinkowskiInvAux` (`∏_{i<j} (aᵢ,aⱼ)`) | **open** (needed only if quadratic forms are used; not required by `EmbeddingReduction.lean`) |
-| Embedding-problem obstruction | `TauCeti.FiniteEmbeddingProblem.obstruction`, `exists_isSolution_iff_obstruction_eq_zero` | textbook (Serre, *Topics in Galois Theory* §9; Neukirch–Schmidt–Wingberg III.5) | **partly**: `exists_isSolution_iff_obstruction_eq_zero` connects `obstruction = 0` directly to `∃ β, IsSolution β` (which uses only group homomorphisms and open-kernel continuity); compatibility with local restriction at completions `ℚ_v` / `ℝ` is **open** (needed for `T2a`–`T2c`) |
-| Kummer injection `H²(G_ℚ, μ₂) ↪ Br(ℚ)` | `TauCeti.explicitCoeff2_kummerShortExact_incl_injective`, `TauCeti.h2MuToUnits_injective` | Kummer theory + Hilbert 90 | **read** (Antigravity, 2026-12-05): uses the exact sequence `1 → μ₂ → (ℚˢ)ˣ → (ℚˢ)ˣ → 1` and `H¹(G_ℚ, (ℚˢ)ˣ) = 0`; compatibility with local restriction is **open** |
+| Embedding-problem obstruction | `TauCeti.FiniteEmbeddingProblem.obstruction`, `exists_isSolution_iff_obstruction_eq_zero` | textbook (Serre, *Topics in Galois Theory* §9; Neukirch–Schmidt–Wingberg III.5) | **machine-checked for local restriction**: `exists_isSolution_iff_obstruction_eq_zero` connects `obstruction = 0` directly to `∃ β, IsSolution β`, and `Sl2F23Galois.LocalBrauerBridge.brBaseChange_sl2_23_brauerClass_eq_zero_of_exists_local_lift` proves that any local continuous lift `G_F →* SL₂(𝔽₂₃)` kills `brBaseChange ℚ F (sl2_23_brauerClass r)` |
+| Kummer injection `H²(G_ℚ, μ₂) ↪ Br(ℚ)` | `TauCeti.explicitCoeff2_kummerShortExact_incl_injective`, `TauCeti.h2MuToUnits_injective` | Kummer theory + Hilbert 90 | **machine-checked for local restriction**: `brBaseChange_sl2_23_brauerClass_eq_zero_of_exists_local_lift` commutes the Kummer inclusion with `brBaseChange ℚ F` on explicit `2`-cocycles |
 
 ## Other trust assumptions
 
@@ -57,9 +57,7 @@ Statuses:
 
 ## Next fidelity checks (in order of importance for `T2a`–`T2c`)
 
-1. Compatibility of `sl2_23_brauerClass` (via `explicitCoeff2` and `brBaseChange`) with local
-   restriction along `G_{ℚ_v} → G_ℚ` and `G_ℝ → G_ℚ` — this is the exact bridge needed to prove
-   `T2a`, `T2b`, and `T2c`.
+1. ~~Compatibility of `sl2_23_brauerClass` (via `explicitCoeff2` and `brBaseChange`) with local restriction along `G_{ℚ_v} → G_ℚ` and `G_ℝ → G_ℚ`~~ — **done** in `Sl2F23Galois/LocalBrauerBridge.lean` (`brBaseChange_sl2_23_brauerClass_eq_zero_of_exists_local_lift`, `infiniteInvAt_sl2_23_eq_zero_of_isTotallyReal`, `finiteInvAt_sl2_23_eq_zero_of_odd_local_image`).
 2. Base change to completions agrees with tensoring algebras (`BrauerGroup.baseChange`).
 3. Embedding-problem obstruction on a small explicit test case (`C₄ → C₂` over `ℚ` and `ℝ`).
 4. Places of `ℚ` (`v.adicCompletion ℚ ≃ ℚ_[p]`) against HassePrinciple.
