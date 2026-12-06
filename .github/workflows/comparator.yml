@@ -7,11 +7,23 @@ on:
       - 'Solution.lean'
       - 'Challenge.lean'
       - 'comparator.json'
+      - 'Targets.lean'
+      - 'Sl2F23Galois/**'
+      - 'Sl2F23Galois.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
   pull_request:
     paths:
       - 'Solution.lean'
       - 'Challenge.lean'
       - 'comparator.json'
+      - 'Targets.lean'
+      - 'Sl2F23Galois/**'
+      - 'Sl2F23Galois.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
 
 jobs:
   comparator:
