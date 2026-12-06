@@ -17,6 +17,7 @@ import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.LocalBrauerBridge
+import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
@@ -103,8 +104,9 @@ theorem finiteInvAt_f23_unramified_odd
     (h47 : (47 : 𝓞 ℚ) ∉ v.asIdeal)
     (h61 : (61 : 𝓞 ℚ) ∉ v.asIdeal)
     (h113 : (113 : 𝓞 ℚ) ∉ v.asIdeal) :
-    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 := by
-  sorry
+    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
+  finiteInvAt_f23_unramified_odd_of_iso (Classical.choice f23_splittingField_galoisGroup)
+    v h2 h7 h13 h23 h47 h61 h113
 
 /-- **T2c-1. Odd-order local decomposition groups (`q = 23` wild, `q = 47` tame).**
 At `q ∈ {23, 47}`, the claimed factorization type in the stem field is `(23, 1)(1, 1)`, giving odd
