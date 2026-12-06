@@ -1,0 +1,50 @@
+\\ Euclidean resultant chain certificate for Res_{24,23}(f23, f23') = disc(f23).
+\\ Emits Lean data for Sl2F23Galois/Psl23Discr.lean and asserts every identity it prints.
+\\ Usage: gp -q -s 4G 01-discr-chain.gp.txt < /dev/null > 01-discr-chain.out.txt
+\\ Exits 0 iff every assertion passes; the last output line is then
+\\ "-- ALL DISCR CHAIN IDENTITIES ASSERTED" (a Lean comment).
+f = x^24 - 3*x^23 - 31736918*x^22 - 93193240*x^21 + 397334588156280*x^20 \
+  + 15575077276599214*x^19 - 2565536329766517720794*x^18 - 251942006168606045041056*x^17 \
+  + 9374462732627321011564454618*x^16 + 1581961293959318386547524941312*x^15 \
+  - 19887739265602643898735549371605760*x^14 - 4777139427694499928985662670279284712*x^13 \
+  + 23983599687677260618277819709400953465084*x^12 \
+  + 7130079085153405316850773471693745326879740*x^11 \
+  - 15363765038032982180292909169739661946854828740*x^10 \
+  - 4792874537779029906965398727081898649453829343364*x^9 \
+  + 4770276793686236930134991338547402792833215311116220*x^8 \
+  + 1126989691927223119068999150551751904735368204640521880*x^7 \
+  - 778443170015202904490542420810692251677970498768803908952*x^6 \
+  - 80645596480030396143868404523621785015141210431088050067848*x^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*x^4 \
+  - 1583762691583196572616100936718848899247377998673590848492387840*x^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*x^2 \
+  + 119637890944300107302785419223439270020163993364235792284838875354040*x \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+lst(P) = { my(v = Vecrev(P), s = "["); for(i = 1, #v, s = Str(s, if(i > 1, ", ", ""), v[i])); Str(s, "]") };
+main() = {
+  my(F = f, G = deriv(f), m = 24, n = 23, acc = 1, out = List());
+  while(n > 0,
+    my(gn = polcoef(G, n), a = gn^(m - n + 1), Q = (a*F) \ G, R0 = a*F - Q*G, c, R, d);
+    if(denominator(content(Q)) != 1, error("non-integral quotient"));
+    c = content(R0); if(c == 0, error("zero remainder"));
+    R = R0 / c; d = poldegree(R); if(d < 0, d = 0);
+    if(a*F != G*Q + c*R, error("identity"));
+    if(poldegree(Q) + 1 + n > m + 1, error("deg Q")); if(d > m, error("d > m"));
+    acc *= (c/a)^n * (-1)^(n*(m-d) + d*n) * gn^(m-d);
+    listput(out, Str("  ⟨", a, ", ", c, ", ", d, ", ", lst(Q), ",\n    ", lst(R), "⟩"));
+    F = G; G = R; m = n; n = d);
+  if(poldegree(G) > 0, error("terminal not constant"));
+  my(res = acc * polcoef(G, 0)^m, D = poldisc(f), s = sqrtint(D));
+  if(res != D, error("chain value != poldisc"));
+  if(s^2 != D, error("disc not a square"));
+  print("-- steps: ", #out, "   disc digits: ", #Str(D), "   sqrt digits: ", #Str(s));
+  print("def f23List : List ℤ := ", lst(f));
+  print("def f23dList : List ℤ := ", lst(deriv(f)));
+  print("def discrSqrt : ℤ := ", s);
+  print("def discrSteps : List ResStep := [");
+  for(i = 1, #out, print(out[i], if(i < #out, ",", "")));
+  print("]");
+}
+iferr(main(), E, print("-- FAILED: ", E); quit(1));
+print("-- ALL DISCR CHAIN IDENTITIES ASSERTED");
+quit(0);

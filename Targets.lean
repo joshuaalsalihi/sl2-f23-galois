@@ -14,6 +14,7 @@ import Sl2F23Galois
 import Sl2F23Galois.EmbeddingReduction
 import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Psl23Irreducible
+import Sl2F23Galois.Psl23Discr
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -39,8 +40,8 @@ theorem f23_irreducible : Irreducible f23Q :=
 /-- **T1b. Square discriminant of `f₂₃`.**
 Stepping stone to `T1c`. Together with `rootAction_mem_alternatingGroup_iff_isSquare_discr`
 (`Sl2F23Galois/GaloisCertVerifier.lean`), this proves `Gal(f₂₃/ℚ) ≤ A₂₄`. -/
-theorem f23_discr_isSquare : IsSquare f23Q.discr := by
-  sorry
+theorem f23_discr_isSquare : IsSquare f23Q.discr :=
+  f23Q_discr_isSquare
 
 /-- **T1c. Galois group of `f₂₃` is `PSL₂(𝔽₂₃)`.**
 Combines:

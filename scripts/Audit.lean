@@ -18,6 +18,7 @@ import Sl2F23Galois.LocalLiftingTame
 import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Rabin
 import Sl2F23Galois.Psl23Irreducible
+import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
 import Sl2F23Galois.EmbeddingReduction

@@ -26,6 +26,7 @@ globs = [
   "Sl2F23Galois.Psl23Poly",
   "Sl2F23Galois.Rabin",
   "Sl2F23Galois.Psl23Irreducible",
+  "Sl2F23Galois.Psl23Discr",
   "Sl2F23Galois.Sl2SnapEndgame",
   "Sl2F23Galois.TauCetiInputs",
   "Sl2F23Galois.EmbeddingReduction",

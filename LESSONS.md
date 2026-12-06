@@ -113,3 +113,15 @@ pay the same debugging cost twice.
 
 18. **Fast `T1d` (`f23_splittingField_isTotallyReal`) shortcut — 25 small integers separate all 24 real roots:**
     PARI/GP `polrootsreal(f23)` shows the minimum gap between adjacent real roots of `f23` is **$> 40.08$** (roots near `[-3364, -2727, -1942, -1821, -1453, -1219, -871, -830, -511, -444, -192, 9, 109, 184, 245, 336, 407, 1058, 1544, 1604, 1733, 2216, 2699, 3231]`). Thus 25 small integers give 24 strict sign changes and close `T1d` via Mathlib's Intermediate Value Theorem with no Sturm sequences needed!
+
+19. **Huge-integer certificates: `decide +kernel` on `List ℤ` checkers is fast (T1b, 2026-12-06):**
+    `Sl2F23Galois/Psl23Discr.lean` checks a 23-step Euclidean resultant chain for `f₂₃`
+    (coefficients up to 1341 digits, unreduced scalar accumulators of about 250k digits) in about 5 s,
+    because kernel `Nat` arithmetic is GMP-accelerated. Recipe: (i) write a plain structural-recursive
+    `Bool` checker over `List ℤ` using only core operations (`ladd`, `lmul`, own `ipow`; avoid Mathlib
+    `Monoid.npow` and `Rat`); (ii) prove one generic soundness lemma by induction over the step list;
+    (iii) close the instance with `decide +kernel`, which adds no axiom (unlike `native_decide`).
+    Use each accumulator exactly once per step, so call-by-name evaluation never duplicates work.
+    For resultants, Mathlib's `resultant_add_mul_left`, `resultant_C_mul_left`, `resultant_add_left_deg`,
+    `resultant_comm` and `resultant_C_right` take explicit formal sizes `m n`. Pass them as named
+    arguments (`(m := …) (n := …)`), because they are explicit and come *before* the hypotheses.
