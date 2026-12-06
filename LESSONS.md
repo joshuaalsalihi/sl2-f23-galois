@@ -138,3 +138,16 @@ pay the same debugging cost twice.
     uniformly via `finiteInvAt_sl2_23_eq_zero_of_odd_local_image`. Also note: rewriting
     `absoluteGaloisGroupMap_commutes` can trip `DivisionRing.toRatAlgebra` vs `separableClosure.algebra'`
     at implicit transparency; chain it with `.trans` directly instead of `rw`.
+
+21. **Two `Algebra ℚ (v.adicCompletion ℚ)` instances, and the odd-degree reduction (2026-12-06):**
+    `finiteInvAt ℚ v` is stated with `HeightOneSpectrum.instAlgebraAdicCompletion`, but a
+    `brBaseChange ℚ (v.adicCompletion ℚ) x` written in a theorem *statement* elaborates with
+    `DivisionRing.toRatAlgebra`. They are not syntactically equal, so `rw`/`exact` fail, and a
+    `show … from hE` across `let K := v.adicCompletion ℚ` even hits `maxRecDepth`. Fix: rewrite
+    with a `Subsingleton.elim` congruence (`brBaseChange_ratAlgebra_congr` in
+    `LocalOddReduction.lean`, `brBaseChange_algebra_congr` in `LocalBrauerBridge.lean`), passing the
+    target instance explicitly. To give a finite `E / ℚ_v` local-field structure for `invMap_brRes`,
+    use the `let`s `algebraicExtensionValuativeRel K E` and `algebraicExtensionNormedFieldTopology K E`
+    plus `finiteExtension_isNonarchimedeanLocalField K E` and `algebraicExtension_valuativeExtension K E`
+    (pattern from Tau Ceti's `brBaseChange_eq_zero_of_isPrimitiveRoot`). Tau Ceti's
+    `nsmul_H2_eq_zero` gives `2 • sl2_23_brauerClass r = 0` in one line after `rw [← map_nsmul]`.
