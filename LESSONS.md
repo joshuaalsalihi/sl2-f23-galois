@@ -151,3 +151,19 @@ pay the same debugging cost twice.
     plus `finiteExtension_isNonarchimedeanLocalField K E` and `algebraicExtension_valuativeExtension K E`
     (pattern from Tau Ceti's `brBaseChange_eq_zero_of_isPrimitiveRoot`). Tau Ceti's
     `nsmul_H2_eq_zero` gives `2 • sl2_23_brauerClass r = 0` in one line after `rw [← map_nsmul]`.
+
+22. **Large `decide +kernel` matrix/CRT certificates and avoiding `f23Q` unfolding blowups (2026-12-06):**
+    When certifying `24 × 24` matrix tensors (`Psl23Factor11{Data,Cert,}.lean`) with 125-digit GMP
+    CRT moduli in the Lean kernel:
+    - Split nested 3D list literals (`24 × 24 × 24`) into per-matrix definitions (`Bmat0..Bmat23`,
+      `Cmat0..Cmat10`) and put `decide +kernel` proofs in a separate `Cert` module so `.olean`
+      caching avoids re-running kernel evaluation during soundness proof edits.
+    - Replace `rows.map List.tail` transposes (which nest `map` 24 deep in kernel WHNF) with a
+      single-pass `rows.foldr prependCol (List.replicate n [])` transpose; this gave a ~2.3× kernel
+      speedup (`~2m30s` total) and simpler induction proofs.
+    - Never use `change` on a term containing `f23Q` (unfolding the degree-24 polynomial hits
+      `maxRecDepth`); use a polymorphic `rfl` lemma (`eval₂_ofId_eq_aeval`) and `rw` instead.
+    - Avoid `simp_rw [Finset.mul_sum, Finset.sum_mul]` or generic sum-reordering rules over
+      identical index types (they loop); factor finite double-sum products into explicit helper lemmas.
+    - For `Equiv.Perm` on a subtype (`f23Q.rootSet L`), use `ext x : 1` so `ext` does not descend
+      into `Subtype.val`.

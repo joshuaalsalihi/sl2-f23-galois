@@ -20,6 +20,12 @@ import Sl2F23Galois.Rabin
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Psl23Frobenius
+import Sl2F23Galois.BurnsidePrimeDegree
+import Sl2F23Galois.Psl23Identification
+import Sl2F23Galois.Psl23Factor11Data
+import Sl2F23Galois.Psl23Factor11Cert
+import Sl2F23Galois.Psl23Factor11
+import Sl2F23Galois.Psl23GaloisGroup
 import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs

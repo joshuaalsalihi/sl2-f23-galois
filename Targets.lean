@@ -15,6 +15,7 @@ import Sl2F23Galois.EmbeddingReduction
 import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
+import Sl2F23Galois.Psl23GaloisGroup
 import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.LocalBrauerBridge
 import Sl2F23Galois.Psl23Unramified
@@ -55,8 +56,8 @@ Combines:
 2. Upper bound (separating `PSL₂(𝔽₂₃)` from `M₂₄` and `A₂₄`, e.g. via a degree-1518 factor of the
    degree-10626 4-sum resolvent using `orbitSizes_eq_map_natDegree_of_resolvent`). -/
 theorem f23_splittingField_galoisGroup :
-    Nonempty (PSL2 23 ≃* (f23Q.SplittingField ≃ₐ[ℚ] f23Q.SplittingField)) := by
-  sorry
+    Nonempty (PSL2 23 ≃* (f23Q.SplittingField ≃ₐ[ℚ] f23Q.SplittingField)) :=
+  f23_splittingField_galoisGroup_proved
 
 /-- The concrete `PSL₂(𝔽₂₃)`-realization attached to `f₂₃` (depends only on `T1c`). -/
 noncomputable def f23Realization : GaloisRealization ℚ (PSL2 23) where

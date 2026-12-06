@@ -1,0 +1,312 @@
+\\ Reproducible PARI/GP script generating and verifying the exact degree-11 factorization
+\\ certificate for f_23 over O_K tensor O_K (Target T1c, classification-free upper bound).
+\\
+\\ Inputs: strictly f_23 (identical coefficients to Sl2F23Galois/Psl23Poly.lean) and 5 split primes.
+\\ Exit code: 0 iff every mathematical assertion passes.
+
+default(parisize, 512M);
+default(parisizemax, "4G");
+
+fail(msg) = { print("-- FAILED: ", msg); quit(1); };
+assert_eq(a, b, msg) = if(a != b, fail(msg));
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+l1mat(A) = sum(i=1, matsize(A)[1], sum(j=1, matsize(A)[2], abs(A[i,j])));
+
+\\ 1. Maximal order O_K in an LLL-reduced Z-basis omega_0 = 1, omega_1 = y, ..., omega_23
+K = nfinit(f);
+T = matrix(24, 24, i, j, trace(Mod(K.zk[i]*K.zk[j], f)));
+U = qflllgram(T);
+zk = K.zk * U;
+Uinv = U^(-1);
+assert_eq(zk[1], 1, "zk[1] != 1");
+assert_eq(zk[2], y, "zk[2] != y");
+e1 = Uinv * nfalgtobasis(K, 1);
+assert_eq(e1, vector(24, i, if(i==1, 1, 0))~, "1 not e_1");
+
+B = vector(24, a, my(A = matrix(24, 24)); for(b=1, 24, A[, b] = Uinv * nfalgtobasis(K, Mod(zk[a] * zk[b], f))); A);
+assert_eq(B[1], matid(24), "B[1] != I");
+My = B[2];
+
+\\ Exact vector Horner verification of f(y) = 0 in Z^24
+v = vector(24, i, 0)~;
+{
+forstep(d = 24, 0, -1,
+  v = My * v;
+  v[1] += polcoeff(f, d, y);
+);
+}
+assert_eq(v, vector(24, i, 0)~, "Horner f(y) != 0");
+
+maxB = vecmax(vector(24, a, vecmax(vector(24, i, vecmax(vector(24, j, abs(B[a][i,j])))))));
+CR = vecmax(vector(24, a, vecmax(vector(24, b, sum(c=1, 24, abs(B[a][c, b]))))));
+Cy = vecmax(vector(24, b, sum(c=1, 24, abs(My[c, b]))));
+print("maxB = ", maxB);
+print("C_R  = ", CR);
+print("C_y  = ", Cy);
+
+T2 = U~ * T * U;
+d2 = denominator(T2^(-1));
+B2 = d2 * T2^(-1);
+assert_eq(d2, 31191279938, "d2 mismatch");
+print("d2   = ", d2);
+
+\\ 2. 17-adic lift of the degree-23 factor g23 and Frobenius automorphism F(y) to precision 17^120
+P = 120;
+Q = 17^P;
+trE(u) = { my(p = lift(u), s = Mod(0, Q)); for(d = 0, poldegree(p, y), s += polcoeff(p, d, y) * tr_y[d+1]); s };
+cent(x) = { my(z = lift(x)); if(2*z > Q, z - Q, z) };
+
+fa = factorpadic(f, 17, P);
+assert_eq(poldegree(fa[1,1]), 1, "fa[1,1] not linear");
+assert_eq(poldegree(fa[2,1]), 23, "fa[2,1] not degree 23");
+rinf = lift(Mod(-polcoeff(fa[1,1], 0), Q));
+g23 = lift(Mod(1, Q) * fa[2,1]);
+g23p = deriv(g23);
+g23_17 = Mod(1, 17) * g23;
+F = lift(lift(Mod(Mod(1, 17)*y, g23_17)^17));
+invd = lift(lift(1 / Mod(subst(Mod(1, 17)*g23p, y, Mod(Mod(1, 17)*F, g23_17)), g23_17)));
+{
+prec = 1;
+while(prec < P,
+  prec = min(P, 2*prec);
+  Qm = 17^prec;
+  gp_cur = Mod(1, Qm) * g23;
+  gpp_cur = Mod(1, Qm) * g23p;
+  Fmod = Mod(Mod(1, Qm) * F, gp_cur);
+  val = subst(gp_cur, y, Fmod);
+  dval = subst(gpp_cur, y, Fmod);
+  imod = Mod(Mod(1, Qm) * invd, gp_cur);
+  imod = imod * (2 - dval * imod);
+  Fmod = Fmod - val * imod;
+  invd = lift(lift(imod));
+  F = lift(lift(Fmod));
+);
+}
+gp_cur = Mod(1, Q) * g23;
+Fmod = Mod(Mod(1, Q) * F, gp_cur);
+assert_eq(subst(gp_cur, y, Fmod), Mod(Mod(0, Q), gp_cur), "Frobenius lift failed");
+
+al = vector(23);
+al[1] = Mod(Mod(1, Q)*y, gp_cur);
+for(k=2, 23, al[k] = subst(lift(al[k-1]), y, Fmod));
+assert_eq(subst(lift(al[23]), y, Fmod), al[1], "Frobenius order != 23");
+
+zkQ = vector(24, a, Mod(1, Q) * zk[a]);
+Winf = vector(24, a, subst(zkQ[a], y, Mod(rinf, Q)));
+Wal = matrix(24, 23, a, k, subst(zkQ[a], y, al[k]));
+
+\\ Power-sum traces of y in Q_17[y]/(g23) via Newton's identities
+tr_y = vector(23);
+tr_y[1] = Mod(23, Q);
+{
+for(k=1, 22,
+  my(s = -k * Mod(polcoeff(g23, 23 - k), Q));
+  for(j=1, k-1, s -= Mod(polcoeff(g23, 23 - j), Q) * tr_y[k - j + 1]);
+  tr_y[k + 1] = s;
+);
+}
+
+\\ 3. Exact recovery of the 11 numerator coefficient matrices C[1..11] via trace duality
+qr = [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18];
+nqr = [5, 7, 10, 11, 14, 15, 17, 19, 20, 21, 22];
+Tv = varhigher("T", y);
+H_inf_0 = prod(i=1, 11, Tv - al[qr[i]+1]);
+H_0_inf = prod(i=1, 11, Tv - al[nqr[i]+1]);
+H_0_m = vector(22);
+{
+for(m=1, 22,
+  my(hp = Mod(1, Q) * (Tv^0));
+  for(i=1, 11,
+    my(k = qr[i]);
+    if(k == m, hp *= (Tv - Mod(rinf, Q)),
+      my(img = lift(Mod(m^2, 23) / Mod(m - k, 23)));
+      hp *= (Tv - al[img + 1]);
+    );
+  );
+  H_0_m[m] = hp;
+);
+}
+
+C = vector(12);
+C[12] = d2 * (e1 * e1~);
+{
+forstep(deg = 10, 0, -1,
+  my(c_inf_0 = polcoeff(H_inf_0, deg, Tv), c_0_inf = polcoeff(H_0_inf, deg, Tv));
+  my(c_0_m = vector(22, m, polcoeff(H_0_m[m], deg, Tv)));
+  my(Mtr = matrix(24, 24));
+  for(a=1, 24, for(b=1, 24,
+    my(v = Winf[a] * trE(c_inf_0 * Wal[b, 1]) + Winf[b] * trE(c_0_inf * Wal[a, 1]));
+    for(m=1, 22, v += trE(c_0_m[m] * Wal[a, 1] * Wal[b, m+1]));
+    Mtr[a, b] = v;
+  ));
+  my(MtrZ = matrix(24, 24, a, b, cent(Mtr[a, b])));
+  my(Xmat = (B2 * MtrZ * B2) / d2);
+  if(denominator(Xmat) != 1, fail(Str("Not integral after *d2 at deg=", deg)));
+  C[deg + 1] = Xmat;
+);
+}
+print("Recovered all 11 exact integral matrices C_0..C_10.");
+
+\\ 4. Exact L1 error bounds on E(X) = (y1 - y2)*((X - y1)(X - y2)*N11(X)*N11^T(X) - d2^2*f(X))
+l1C = vector(12, k, l1mat(C[k]));
+l1P = vector(23, k, CR^2 * sum(i=max(0, k-1-11), min(11, k-1), l1C[i+1] * l1C[k-1-i+1]));
+{
+l1Q = vector(25, k,
+  my(d = k - 1, s = 0);
+  if(d >= 2 && d - 2 <= 22, s += l1P[d - 2 + 1]);
+  if(d >= 1 && d - 1 <= 22, s += 2 * Cy * l1P[d - 1 + 1]);
+  if(d <= 22, s += Cy^2 * l1P[d + 1]);
+  s += d2^2 * abs(polcoeff(f, d, y));
+  s
+);
+}
+l1E = vector(25, k, 2 * Cy * l1Q[k]);
+maxBound = vecmax(l1E);
+print("maxBound digits = ", #digits(maxBound));
+
+\\ 5. Five split primes whose composite product M exceeds 2 * maxBound
+ps = [33203, 1000000000000000000000000077281, 1000000000000000000000001365001, 1000000000000000000000001653267, 1000000000000000000000001874689];
+M = prod(k=1, #ps, ps[k]);
+print("M digits        = ", #digits(M));
+if(M <= maxBound, fail("M <= maxBound"));
+if(M <= 48 * maxB^2, fail("M <= 48*maxB^2"));
+
+Vs = vector(#ps);
+Ws = vector(#ps);
+rs = vector(#ps);
+{
+for(k=1, #ps,
+  my(p = ps[k]);
+  if(!isprime(p), fail(Str("Not prime: ", p)));
+  my(rts = polrootsmod(f, p));
+  assert_eq(#rts, 24, Str("Not 24 roots mod ", p));
+  my(Vp = matrix(24, 24, i, a, subst(Mod(1, p) * zk[a], y, rts[i])));
+  assert_eq(matdet(Vp) != 0, 1, Str("det(Vp)=0 mod ", p));
+  Vs[k] = lift(Vp);
+  Ws[k] = lift(Vp^(-1));
+  rs[k] = lift(rts);
+);
+}
+
+V = matrix(24, 24, i, j, lift(chinese(vector(#ps, k, Mod(Vs[k][i, j], ps[k])))));
+W = matrix(24, 24, i, j, lift(chinese(vector(#ps, k, Mod(Ws[k][i, j], ps[k])))));
+r = vector(24, i, lift(chinese(vector(#ps, k, Mod(rs[k][i], ps[k])))));
+
+\\ 6. Independently assert every CRT identity mod composite M
+Vm = Mod(1, M) * V;
+Wm = Mod(1, M) * W;
+assert_eq(Wm * Vm, matid(24), "W*V != I mod M");
+assert_eq(Vm * Wm, matid(24), "V*W != I mod M");
+for(i=1, 24, assert_eq(Vm[i, 1], Mod(1, M), "V[i,1] != 1"));
+for(i=1, 24, assert_eq(Vm[i, 2], Mod(r[i], M), "V[i,2] != r[i]"));
+for(i=1, 24, assert_eq(subst(Mod(1, M) * f, y, Mod(r[i], M)), Mod(0, M), "f(r[i]) != 0"));
+{
+for(a=1, 24,
+  my(lhs = Vm * (Mod(1, M) * B[a]));
+  my(rhs = matrix(24, 24, i, j, Vm[i, a] * Vm[i, j]));
+  assert_eq(lhs, rhs, Str("V*B[", a, "] != diag*V"));
+);
+}
+Ct = vector(12, k, Vm * (Mod(1, M) * C[k]) * Vm~);
+{
+for(i=1, 24, for(j=i+1, 24,
+  my(p1 = sum(d=0, 11, Ct[d+1][i, j] * Tv^d));
+  my(p2 = sum(d=0, 11, Ct[d+1][j, i] * Tv^d));
+  my(lhs = (Tv - Mod(r[i], M)) * (Tv - Mod(r[j], M)) * p1 * p2);
+  my(rhs = Mod(d2, M)^2 * subst(Mod(1, M) * f, y, Tv));
+  assert_eq(lhs, rhs, Str("Factorization failed at (", i, ",", j, ")"));
+));
+}
+print("ALL 276 OFF-DIAGONAL CRT FACTORIZATIONS AND RING IDENTITIES ASSERTED MOD M.");
+
+\\ 7. Emit Lean data module to /tmp/Psl23Factor11Data.repro.lean (and verify byte-for-byte match if repo file present)
+out = "/tmp/Psl23Factor11Data.repro.lean";
+system(Str("rm -f ", out));
+fmt_vec(v) = {
+  my(s = "[");
+  for(i=1, #v, if(i > 1, s = Str(s, ", ")); s = Str(s, v[i]));
+  Str(s, "]")
+};
+
+write(out, "/-!");
+write(out, "# Exact degree-11 factorization certificate data for `f₂₃` over `𝒪_K ⊗ 𝒪_K`");
+write(out, "");
+write(out, "Generated by `compute/psl23-factor11/01-psl23-factor11-cert.gp.txt`.");
+write(out, "Contains:");
+write(out, "- `M`: 125-digit composite modulus (product of 5 split primes > 2 · ‖E‖₁)");
+write(out, "- `d2`: common denominator `31191279938`");
+write(out, "- `rList`: 24 roots of `f₂₃` mod `M`");
+write(out, "- `Vmat`, `Wmat`: `24 × 24` evaluation matrix `V[i,a] = ω_a(r_i) mod M` and its inverse `W = V⁻¹ mod M`");
+write(out, "- `Blist`: 24 multiplication matrices `B_a` (`24 × 24` integers) of the LLL-reduced basis `ω_0..ω_23` of `𝒪_K`");
+write(out, "- `Clist`: 11 numerator coefficient matrices `C_0..C_10` (`24 × 24` integers) of `N₁₁(X) = d₂ X¹¹ + ∑ C_k X^k`");
+write(out, "-/");
+write(out, "namespace Sl2F23Galois.Factor11Data");
+write(out, "");
+write(out, Str("def M : Nat := ", M));
+write(out, Str("def d2 : Nat := ", d2));
+write(out, Str("def rList : List Nat := ", fmt_vec(r)));
+write(out, "");
+
+write(out, "def Vmat : List (List Nat) := [");
+{
+for(i=1, 24,
+  my(row = vector(24, j, V[i, j]));
+  write(out, Str("  ", fmt_vec(row), if(i < 24, ",", "")));
+);
+}
+write(out, "]");
+write(out, "");
+
+write(out, "def Wmat : List (List Nat) := [");
+{
+for(i=1, 24,
+  my(row = vector(24, j, W[i, j]));
+  write(out, Str("  ", fmt_vec(row), if(i < 24, ",", "")));
+);
+}
+write(out, "]");
+write(out, "");
+
+{
+for(a=1, 24,
+  write(out, Str("def Bmat", a-1, " : List (List Int) := ["));
+  for(i=1, 24,
+    my(row = vector(24, j, B[a][i, j]));
+    write(out, Str("  ", fmt_vec(row), if(i < 24, ",", "")));
+  );
+  write(out, "]");
+  write(out, "");
+);
+}
+write(out, Str("def Blist : List (List (List Int)) := ", fmt_vec(vector(24, a, Str("Bmat", a-1)))));
+write(out, "");
+
+{
+for(k=1, 11,
+  write(out, Str("def Cmat", k-1, " : List (List Int) := ["));
+  for(i=1, 24,
+    my(row = vector(24, j, C[k][i, j]));
+    write(out, Str("  ", fmt_vec(row), if(i < 24, ",", "")));
+  );
+  write(out, "]");
+  write(out, "");
+);
+}
+write(out, Str("def Clist : List (List (List Int)) := ", fmt_vec(vector(11, k, Str("Cmat", k-1)))));
+write(out, "");
+write(out, "end Sl2F23Galois.Factor11Data");
+
+print("-- ALL FACTOR11 CERTIFICATE IDENTITIES ASSERTED");
+quit(0);

@@ -25,6 +25,12 @@ import Sl2F23Galois.Rabin
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Psl23Frobenius
+import Sl2F23Galois.BurnsidePrimeDegree
+import Sl2F23Galois.Psl23Identification
+import Sl2F23Galois.Psl23Factor11Data
+import Sl2F23Galois.Psl23Factor11Cert
+import Sl2F23Galois.Psl23Factor11
+import Sl2F23Galois.Psl23GaloisGroup
 import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
@@ -56,6 +62,12 @@ open Lean Elab Command in
     `Sl2F23Galois.Psl23Irreducible,
     `Sl2F23Galois.Psl23Discr,
     `Sl2F23Galois.Psl23Frobenius,
+    `Sl2F23Galois.BurnsidePrimeDegree,
+    `Sl2F23Galois.Psl23Identification,
+    `Sl2F23Galois.Psl23Factor11Data,
+    `Sl2F23Galois.Psl23Factor11Cert,
+    `Sl2F23Galois.Psl23Factor11,
+    `Sl2F23Galois.Psl23GaloisGroup,
     `Sl2F23Galois.Psl23TotallyReal,
     `Sl2F23Galois.Sl2SnapEndgame,
     `Sl2F23Galois.TauCetiInputs,
