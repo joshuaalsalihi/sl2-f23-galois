@@ -15,6 +15,7 @@ import Sl2F23Galois.EmbeddingReduction
 import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
+import Sl2F23Galois.Psl23TotallyReal
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -72,8 +73,8 @@ In the claimed proof, exact Sturm root counting (`compute/psl23-field-and-local/
 shows all 24 roots of `f₂₃` are real (inside `(-4000, 4000]`), hence its splitting field is
 totally real. -/
 theorem f23_splittingField_isTotallyReal :
-    NumberField.IsTotallyReal f23Q.SplittingField := by
-  sorry
+    NumberField.IsTotallyReal f23Q.SplittingField :=
+  f23Q_splittingField_isTotallyReal
 
 /-! ## Part 2: Local Brauer-invariant vanishing at `∞` and every odd prime -/
 

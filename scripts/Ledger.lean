@@ -24,6 +24,7 @@ import Sl2F23Galois.Psl23Poly
 import Sl2F23Galois.Rabin
 import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
+import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
 import Sl2F23Galois.EmbeddingReduction
@@ -47,6 +48,7 @@ open Lean Elab Command in
     `Sl2F23Galois.Rabin,
     `Sl2F23Galois.Psl23Irreducible,
     `Sl2F23Galois.Psl23Discr,
+    `Sl2F23Galois.Psl23TotallyReal,
     `Sl2F23Galois.Sl2SnapEndgame,
     `Sl2F23Galois.TauCetiInputs,
     `Sl2F23Galois.EmbeddingReduction,
