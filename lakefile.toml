@@ -27,6 +27,7 @@ globs = [
   "Sl2F23Galois.Rabin",
   "Sl2F23Galois.Psl23Irreducible",
   "Sl2F23Galois.Psl23Discr",
+  "Sl2F23Galois.Psl23Frobenius",
   "Sl2F23Galois.Psl23TotallyReal",
   "Sl2F23Galois.Sl2SnapEndgame",
   "Sl2F23Galois.TauCetiInputs",
