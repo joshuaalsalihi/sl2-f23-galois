@@ -17,6 +17,7 @@ import Sl2F23Galois.Psl23Irreducible
 import Sl2F23Galois.Psl23Discr
 import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.LocalBrauerBridge
+import Sl2F23Galois.Psl23Local23_47
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -111,8 +112,8 @@ decomposition group `D_q = C₂₃`, which lifts by Schur–Zassenhaus (`LocalLi
 theorem finiteInvAt_f23_at_23_47
     (v : HeightOneSpectrum (𝓞 ℚ))
     (hq : (23 : 𝓞 ℚ) ∈ v.asIdeal ∨ (47 : 𝓞 ℚ) ∈ v.asIdeal) :
-    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 := by
-  sorry
+    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
+  finiteInvAt_sl2_23_at_23_47 f23Realization (Polynomial.SplittingField.splits f23Q) v hq
 
 /-- **T2c-2. Prime `q = 13` (tame, odd inertia).**
 At `q = 13`, the claimed factorization type is `(3, 2)^4`, so the 2-part of inertia is trivial and

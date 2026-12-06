@@ -125,3 +125,16 @@ pay the same debugging cost twice.
     For resultants, Mathlib's `resultant_add_mul_left`, `resultant_C_mul_left`, `resultant_add_left_deg`,
     `resultant_comm` and `resultant_C_right` take explicit formal sizes `m n`. Pass them as named
     arguments (`(m := …) (n := …)`), because they are explicit and come *before* the hypotheses.
+
+20. **Hensel root lifting on `v.adicCompletion ℚ` and the wild-ramification-free `T2c-1` shortcut (2026-12-06):**
+    `TauCeti.NumberTheory.LocalField.Henselian` provides `HenselianLocalRing 𝒪[v.adicCompletion ℚ]`
+    automatically, and `v.isUnit_natCast_integer_adicCompletion_iff q` puts `q ∈ maximalIdeal 𝒪[ℚ_v]`
+    whenever `(q : 𝓞 ℚ) ∈ v.asIdeal`. Thus lifting a simple mod-`q` root `a₀ : ℤ` needs only
+    `(q : ℤ) ∣ f.eval a₀` and a `ℤ` Bézout witness `IsCoprime (f.derivative.eval a₀) q` (checked by
+    kernel `decide` via `RealRootCert.f23Coeffs` + `evalDerivListInt`), with no residue-field
+    characteristic boilerplate. For `T2c-1`, a single root of `f₂₃` in `ℚ_q` (`a₀ = 3` at `q = 23`,
+    `a₀ = -1` at `q = 47`) forces the entire local image in `Gal(r.L/ℚ) ≃* PSL₂(𝔽₂₃)` into a
+    point stabilizer of odd order `6072 / 24 = 253`, discharging both wild `q = 23` and tame `q = 47`
+    uniformly via `finiteInvAt_sl2_23_eq_zero_of_odd_local_image`. Also note: rewriting
+    `absoluteGaloisGroupMap_commutes` can trip `DivisionRing.toRatAlgebra` vs `separableClosure.algebra'`
+    at implicit transparency; chain it with `.trans` directly instead of `rw`.

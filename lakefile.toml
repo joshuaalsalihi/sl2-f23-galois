@@ -33,6 +33,7 @@ globs = [
   "Sl2F23Galois.TauCetiInputs",
   "Sl2F23Galois.EmbeddingReduction",
   "Sl2F23Galois.LocalBrauerBridge",
+  "Sl2F23Galois.Psl23Local23_47",
   "Sl2F23Galois.Fidelity.HilbertSymbol",
 ]
 

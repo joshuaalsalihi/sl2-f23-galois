@@ -25,6 +25,7 @@ import Sl2F23Galois.Sl2SnapEndgame
 import Sl2F23Galois.TauCetiInputs
 import Sl2F23Galois.EmbeddingReduction
 import Sl2F23Galois.LocalBrauerBridge
+import Sl2F23Galois.Psl23Local23_47
 import Sl2F23Galois.Fidelity.HilbertSymbol
 
 open Lean Elab Command in
