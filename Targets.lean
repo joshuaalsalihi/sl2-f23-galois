@@ -20,6 +20,7 @@ import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.LocalBrauerBridge
 import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
+import Sl2F23Galois.Psl23Local13
 import Sl2F23Galois.Psl23Local61_113
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
@@ -125,8 +126,8 @@ the local obstruction vanishes. -/
 theorem finiteInvAt_f23_at_13
     (v : HeightOneSpectrum (𝓞 ℚ))
     (h13 : (13 : 𝓞 ℚ) ∈ v.asIdeal) :
-    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 := by
-  sorry
+    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
+  finiteInvAt_f23_at_13_of_iso (Classical.choice f23_splittingField_galoisGroup) v h13
 
 /-- **T2c-3. Prime `q = 7` (tame, `D₇ = V₄`).**
 At `q = 7`, the claimed factorization type is `(2, 2)^6`, and `7` splits completely in `K(√7)`

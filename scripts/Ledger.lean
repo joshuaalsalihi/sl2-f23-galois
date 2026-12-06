@@ -41,6 +41,7 @@ import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
 import Sl2F23Galois.Psl23Local61_113
 import Sl2F23Galois.LocalOddReduction
+import Sl2F23Galois.Psl23Local13
 import Sl2F23Galois.Fidelity.HilbertSymbol
 import Targets
 
@@ -78,6 +79,7 @@ open Lean Elab Command in
     `Sl2F23Galois.Psl23Local23_47,
     `Sl2F23Galois.Psl23Local61_113,
     `Sl2F23Galois.LocalOddReduction,
+    `Sl2F23Galois.Psl23Local13,
     `Sl2F23Galois.Fidelity.HilbertSymbol
   ]
   let mut lines : Array String := #[

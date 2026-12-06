@@ -36,6 +36,7 @@ import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
 import Sl2F23Galois.Psl23Local61_113
 import Sl2F23Galois.LocalOddReduction
+import Sl2F23Galois.Psl23Local13
 import Sl2F23Galois.Fidelity.HilbertSymbol
 
 open Lean Elab Command in

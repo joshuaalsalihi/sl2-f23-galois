@@ -1,0 +1,209 @@
+\\ compute/psl23-local-13/01-local-13.gp.txt
+\\
+\\ Computes, asserts, and emits the local Hensel splitting certificate for
+\\ f23 in Q_13[omega, pi] / (omega^2 - 2, pi^3 - 26) mod 13^4.
+\\
+\\ Run with:
+\\   gp -q < compute/psl23-local-13/01-local-13.gp.txt > compute/psl23-local-13/01-local-13.out.txt
+\\ Exits nonzero on any failed assertion.
+
+f = x^24 - 3*x^23 - 31736918*x^22 - 93193240*x^21 + 397334588156280*x^20 \
+  + 15575077276599214*x^19 - 2565536329766517720794*x^18 - 251942006168606045041056*x^17 \
+  + 9374462732627321011564454618*x^16 + 1581961293959318386547524941312*x^15 \
+  - 19887739265602643898735549371605760*x^14 - 4777139427694499928985662670279284712*x^13 \
+  + 23983599687677260618277819709400953465084*x^12 \
+  + 7130079085153405316850773471693745326879740*x^11 \
+  - 15363765038032982180292909169739661946854828740*x^10 \
+  - 4792874537779029906965398727081898649453829343364*x^9 \
+  + 4770276793686236930134991338547402792833215311116220*x^8 \
+  + 1126989691927223119068999150551751904735368204640521880*x^7 \
+  - 778443170015202904490542420810692251677970498768803908952*x^6 \
+  - 80645596480030396143868404523621785015141210431088050067848*x^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*x^4 \
+  - 1583762691583196572616100936718848899247377998673590848492387840*x^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*x^2 \
+  + 119637890944300107302785419223439270020163993364235792284838875354040*x \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+
+{
+  rmul(a, b, cq, d, m, M) =
+  local(res, i, j, k, u, v);
+  res = vector(m, i, [0, 0]);
+  for (i = 1, m,
+    for (j = 1, m,
+      u = a[i][1]*b[j][1] + d*a[i][2]*b[j][2];
+      v = a[i][1]*b[j][2] + a[i][2]*b[j][1];
+      if (i + j - 2 < m,
+        k = i + j - 1;
+        res[k][1] = (res[k][1] + u) % M;
+        res[k][2] = (res[k][2] + v) % M;
+      ,
+        k = i + j - 1 - m;
+        res[k][1] = (res[k][1] + cq * u) % M;
+        res[k][2] = (res[k][2] + cq * v) % M;
+      );
+    );
+  );
+  res;
+}
+
+{
+  reval(poly, a, cq, d, m, M) =
+  local(acc, deg, i, cf);
+  deg = poldegree(poly);
+  acc = vector(m, i, [0, 0]);
+  forstep (i = deg, 0, -1,
+    acc = rmul(acc, a, cq, d, m, M);
+    cf = polcoeff(poly, i);
+    acc[1][1] = (acc[1][1] + cf) % M;
+  );
+  acc;
+}
+
+{
+  rval(a, q, m, B) =
+  local(best, i, v1, v2, vi);
+  best = m * B;
+  for (i = 1, m,
+    v1 = if (a[i][1] % q^B == 0, B, valuation(a[i][1], q));
+    v2 = if (a[i][2] % q^B == 0, B, valuation(a[i][2], q));
+    vi = min(v1, v2) * m + (i - 1);
+    if (vi < best, best = vi);
+  );
+  best;
+}
+
+{
+  shift_div_q(v, q, c) =
+  local(m, res, i);
+  m = #v;
+  if (v[1][1] % q != 0 || v[1][2] % q != 0, error("shift_div_q failed"));
+  res = vector(m, i, [0, 0]);
+  for (i = 1, m - 1,
+    res[i] = [c * v[i + 1][1], c * v[i + 1][2]];
+  );
+  res[m] = [v[1][1] / q, v[1][2] / q];
+  res;
+}
+
+{
+  is_unit_head(v, q, d) =
+  local(u, w);
+  u = v[1][1]; w = v[1][2];
+  ((u*u - d*w*w) % q) != 0;
+}
+
+{
+  solve_factor(g, q, d, m, c, B) =
+  local(M, cq, dg, cands, next_cands, step, idx, r, u, v, k, pw, a, fv, dfv,
+        vf, vdf, minv, vals, good);
+  M = q^B; cq = c*q; dg = deriv(g);
+  cands = [vector(m, i, [0, 0])];
+  for (step = 0, m*B - 1,
+    next_cands = [];
+    k = (step % m) + 1;
+    pw = q^(step \ m);
+    for (idx = 1, #cands,
+      r = cands[idx];
+      fv = reval(g, r, cq, d, m, M);
+      dfv = reval(dg, r, cq, d, m, M);
+      vf = rval(fv, q, m, B); vdf = rval(dfv, q, m, B);
+      if (step > 0 && vf > 2*vdf && step > vdf,
+        next_cands = concat(next_cands, [r]);
+        next;
+      );
+      minv = m*B + 1;
+      vals = matrix(q, q);
+      for (u = 0, q - 1,
+        for (v = 0, q - 1,
+          a = r;
+          a[k][1] = (a[k][1] + u * pw) % M;
+          a[k][2] = (a[k][2] + v * pw) % M;
+          vf = rval(reval(g, a, cq, d, m, M), q, m, B);
+          vals[u+1, v+1] = vf;
+          if (vf < minv, minv = vf);
+        );
+      );
+      for (u = 0, q - 1,
+        for (v = 0, q - 1,
+          if (vals[u+1, v+1] > minv,
+            a = r;
+            a[k][1] = (a[k][1] + u * pw) % M;
+            a[k][2] = (a[k][2] + v * pw) % M;
+            next_cands = concat(next_cands, [a]);
+          );
+        );
+      );
+    );
+    cands = next_cands;
+    if (#cands == 0 || #cands > 40, error("unexpected candidate count"));
+    good = 1;
+    for (idx = 1, #cands,
+      fv = reval(g, cands[idx], cq, d, m, M);
+      dfv = reval(dg, cands[idx], cq, d, m, M);
+      vf = rval(fv, q, m, B); vdf = rval(dfv, q, m, B);
+      if (!(vf > 2*vdf && step >= vdf), good = 0; break);
+    );
+    if (good && #cands == poldegree(g), break);
+  );
+  cands;
+}
+
+{
+  q = 13; d = 2; m = 3; c = 2; B = 4;
+  M = q^B; cq = c*q;
+  df = deriv(f);
+  F13 = factorpadic(f, q, 20)[,1];
+  if (#F13 != 4, error("expected 4 Q_13 factors"));
+  roots13 = [];
+  for (i = 1, #F13,
+    rts = solve_factor(lift(F13[i]), q, d, m, c, B);
+    if (#rts != 6, error("expected 6 roots per factor"));
+    roots13 = concat(roots13, rts);
+  );
+  if (#roots13 != 24, error("expected 24 roots"));
+
+  \\ Compute exact e_i and assert ALL Lean LocalHenselCertQuad identities!
+  e13 = vector(24);
+  for (i = 1, 24,
+    a = roots13[i];
+    fv = reval(f, a, cq, d, m, M);
+    dfv = reval(df, a, cq, d, m, M);
+    ei = rval(dfv, q, m, B);
+    e13[i] = ei;
+    if (2*ei + 1 > m*B, error("insufficient precision B"));
+    cur = fv;
+    for (k = 1, 2*ei + 1, cur = shift_div_q(cur, q, c));
+    cur = dfv;
+    for (k = 1, ei, cur = shift_div_q(cur, q, c));
+    if (!is_unit_head(cur, q, d), error("derivative head not unit"));
+  );
+
+  \\ Assert pairwise separation for all 276 pairs
+  for (i = 1, 24,
+    for (j = i + 1, 24,
+      diffv = vector(m, t, [roots13[i][t][1] - roots13[j][t][1], roots13[i][t][2] - roots13[j][t][2]]);
+      bound = min(e13[i], e13[j]);
+      ok = 0;
+      cur = diffv;
+      for (k = 0, bound,
+        if (is_unit_head(cur, q, d), ok = 1; break);
+        if (k < bound, cur = shift_div_q(cur, q, c));
+      );
+      if (!ok, error("roots not separated: ", i, ", ", j));
+    );
+  );
+
+  \\ Emit Lean data
+  print("-- Generated by compute/psl23-local-13/01-local-13.gp.txt");
+  print("def roots13 : List (List (ℤ × ℤ) × ℕ) := [");
+  for (i = 1, 24,
+    a = roots13[i];
+    printf("  ([(%d, %d), (%d, %d), (%d, %d)], %d)%s\n",
+      a[1][1], a[1][2], a[2][1], a[2][2], a[3][1], a[3][2], e13[i],
+      if (i < 24, ",", ""));
+  );
+  print("]");
+  print("-- ALL LOCAL 13 HENSEL IDENTITIES ASSERTED");
+}
+quit
