@@ -34,10 +34,11 @@ pay the same debugging cost twice.
    equalities in `𝓞 L` via `apply Subtype.ext; change ...; simp [map_sub]` (see
    `Sl2F23Galois/FrobeniusBridge.lean`).
 
-6. **Rabin irreducibility IS public in Tau Ceti:**
+6. **Rabin irreducibility is now Mathlib-only in `Sl2F23Galois/Rabin.lean`:**
    Earlier work was blocked on `Irreducible f23Q` only because its Rabin lemma was `private`.
-   Tau Ceti (`main-2026-12-03`) exports `Polynomial.rabin_iff_irreducible`, restated in
-   `Sl2F23Galois/TauCetiInputs.lean` as `Sl2F23Galois.rabin_irreducible_iff`.
+   `Sl2F23Galois/Rabin.lean` now proves `Sl2F23Galois.rabinCriterion_iff_irreducible` directly
+   from Mathlib (`Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime`) with **zero**
+   Tau Ceti imports, so the entire `T1` polynomial/Galois stack is 100% Mathlib-only.
 
 7. **Polynomial mod-$p$ identities — use integer correction form, NOT `ring_nf + reduce_mod_char`:**
    Running `ring_nf` followed by `reduce_mod_char` on degree-24 polynomials over `ZMod p` blows
@@ -103,7 +104,12 @@ pay the same debugging cost twice.
     across nested loops; keep certificate-generation loops top-level and assert every printed
     identity before exiting `0`.
 
-17. **Smaller totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial is an open shortcut:**
-    `f₂₃` has 1729-digit discriminant and a 4885-digit constant term on its degree-1518 resolvent
-    factor. Finding a totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial with much smaller
-    coefficients and ramified primes would dramatically simplify `T1b`, `T1c`, and `T2c` in Lean!
+17. **Smaller totally real $\mathrm{PSL}_2(\mathbb{F}_{23})$ polynomial — structural obstructions found (2026-12-05):**
+    - **LMFDB:** `f23` (`24.24.112...056.1`, root discriminant $\approx 2.165 \times 10^7$) is the **only** totally real `24T7817` ($\mathrm{PSL}_2(\mathbb{F}_{23})$) field in the entire LMFDB (and LMFDB has 0 degree-48 fields).
+    - **Shih's $X_0^+(7)$ twist ($\left(\frac{7}{23}\right)=-1$):** gives a rational $\mathrm{PSL}_2(\mathbb{F}_{23})$ family, but the antiholomorphic involution satisfies $M^2 = +7I$ with $7$ a non-square mod $23$, forcing $r_1 = 0, r_2 = 12$ (never totally real).
+    - **Yang's Shimura curve $X_6^*(23) \to X_6^*(1)$:** has geometric monodromy $\mathrm{PSL}_2(\mathbb{F}_{23})$ directly (genus 2, branch vector $(2^{12}, 4^6, 6^4)$), but exhaustive check over $\mathrm{PGL}_2(\mathbb{F}_{23})$ shows its unique real structure lies outside $\mathrm{PSL}_2(\mathbb{F}_{23})$ with cycle type $1^2 2^{11}$ (only 2 real roots).
+    - **4-point Hurwitz census for $\mathrm{PSL}_2(\mathbb{F}_{23})$:** `(2A,2A,2A,2A)` is empty; all three rational `(2A,2A,2A,C)` vectors (`C ∈ {3A,4A,6A}`) have $g(H^{\mathrm{abs}}) = 2$, $g(H^{\mathrm{in}}) = 3$ (Faltings: only finitely many rational points, unlike Karabiyik's genus-1/0 curves at $\ell=13,19$); `(2A,2A,3A,3A)` has $g(H^{\mathrm{abs}}) \in \{9,15\}$ (`H^in` genera 17, 29); genus-1 cases `(2A,2A,2A,11A)` and `(2A,2A,2A,12A)` have irrational classes ($\mathbb{Q}(\cos 2\pi/11)$, $\mathbb{Q}(\sqrt{3})$).
+    - **Takeaway:** Route A on `f23` via `EmbeddingReduction.lean` remains the primary viable path; do not burn cycles re-searching LMFDB, Shih $X_0(7)$, or 4-point rational Hurwitz families.
+
+18. **Fast `T1d` (`f23_splittingField_isTotallyReal`) shortcut — 25 small integers separate all 24 real roots:**
+    PARI/GP `polrootsreal(f23)` shows the minimum gap between adjacent real roots of `f23` is **$> 40.08$** (roots near `[-3364, -2727, -1942, -1821, -1453, -1219, -871, -830, -511, -444, -192, 9, 109, 184, 245, 336, 407, 1058, 1544, 1604, 1733, 2216, 2699, 3231]`). Thus 25 small integers give 24 strict sign changes and close `T1d` via Mathlib's Intermediate Value Theorem with no Sturm sequences needed!
