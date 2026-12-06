@@ -33,7 +33,7 @@ This module proves `Sl2F23Galois.f23Q_irreducible : Irreducible f23Q` with zero 
    `subset_sum_intersection` (`Sl2F23Galois.Psl23Poly`) closes `Irreducible f23Q`.
 -/
 import Sl2F23Galois.Psl23Poly
-import Sl2F23Galois.TauCetiInputs
+import Sl2F23Galois.Rabin
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.IntervalCases
@@ -733,7 +733,7 @@ theorem h17_irreducible : Irreducible (h17Z.map (Int.castRingHom (ZMod 17))) := 
   have hmon : (h17Z.map (Int.castRingHom (ZMod 17))).Monic := h17Z_monic.map _
   have hdeg : (h17Z.map (Int.castRingHom (ZMod 17))).natDegree = 23 := by
     rw [h17Z_monic.natDegree_map]; exact h17Z_natDegree
-  rw [← rabin_irreducible_iff _ hmon]
+  rw [← rabinCriterion_iff_irreducible _ hmon]
   have hP1 : evalAsc 17 h17List ∣ X ^ 17 - evalAsc 17 h17P1 := by
     have hEq : h17P1 = List.replicate 17 0 ++ [1] := rfl
     rw [hEq, evalAsc_replicate_zero_append_one, sub_self]
@@ -762,7 +762,7 @@ theorem h73a_irreducible : Irreducible (h73aZ.map (Int.castRingHom (ZMod 73))) :
   have hmon : (h73aZ.map (Int.castRingHom (ZMod 73))).Monic := h73aZ_monic.map _
   have hdeg : (h73aZ.map (Int.castRingHom (ZMod 73))).natDegree = 12 := by
     rw [h73aZ_monic.natDegree_map]; exact h73Z_natDegree.1
-  rw [← rabin_irreducible_iff _ hmon]
+  rw [← rabinCriterion_iff_irreducible _ hmon]
   have hP1 : evalAsc 73 h73aList ∣ X ^ 73 - evalAsc 73 h73aP1 :=
     dvd_X_pow_73_sub (x16 := h73a_x16) (q16 := h73a_qx16) (x32 := h73a_x32) (q32 := h73a_qx32)
       (x64 := h73a_x64) (q64 := h73a_qx64) (x72 := h73a_x72) (q72 := h73a_qx72)
@@ -796,7 +796,7 @@ theorem h73b_irreducible : Irreducible (h73bZ.map (Int.castRingHom (ZMod 73))) :
   have hmon : (h73bZ.map (Int.castRingHom (ZMod 73))).Monic := h73bZ_monic.map _
   have hdeg : (h73bZ.map (Int.castRingHom (ZMod 73))).natDegree = 12 := by
     rw [h73bZ_monic.natDegree_map]; exact h73Z_natDegree.2
-  rw [← rabin_irreducible_iff _ hmon]
+  rw [← rabinCriterion_iff_irreducible _ hmon]
   have hP1 : evalAsc 73 h73bList ∣ X ^ 73 - evalAsc 73 h73bP1 :=
     dvd_X_pow_73_sub (x16 := h73b_x16) (q16 := h73b_qx16) (x32 := h73b_x32) (q32 := h73b_qx32)
       (x64 := h73b_x64) (q64 := h73b_qx64) (x72 := h73b_x72) (q72 := h73b_qx72)

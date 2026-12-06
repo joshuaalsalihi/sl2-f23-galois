@@ -24,6 +24,7 @@ globs = [
   "Sl2F23Galois.CentralLifting",
   "Sl2F23Galois.LocalLiftingTame",
   "Sl2F23Galois.Psl23Poly",
+  "Sl2F23Galois.Rabin",
   "Sl2F23Galois.Psl23Irreducible",
   "Sl2F23Galois.Sl2SnapEndgame",
   "Sl2F23Galois.TauCetiInputs",
