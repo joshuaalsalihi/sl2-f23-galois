@@ -38,6 +38,8 @@ import Sl2F23Galois.Psl23Local61_113
 import Sl2F23Galois.LocalOddReduction
 import Sl2F23Galois.Psl23Local13
 import Sl2F23Galois.Fidelity.HilbertSymbol
+import Sl2F23Galois.Fidelity.EmbeddingObstruction
+import Sl2F23Galois.Fidelity.PlacesOfRat
 
 open Lean Elab Command in
 #eval show CommandElabM Unit from do

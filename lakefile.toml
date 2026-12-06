@@ -46,6 +46,8 @@ globs = [
   "Sl2F23Galois.LocalOddReduction",
   "Sl2F23Galois.Psl23Local13",
   "Sl2F23Galois.Fidelity.HilbertSymbol",
+  "Sl2F23Galois.Fidelity.EmbeddingObstruction",
+  "Sl2F23Galois.Fidelity.PlacesOfRat",
 ]
 
 # The open statement (one deliberate `sorry`), checked by Comparator against a future Solution.
