@@ -16,6 +16,28 @@
 | `psl23-unconditional-cert.tex`, `psl23-unconditional-cert.bib` | Unconditional $\mathrm{PSL}_2(\mathbb{F}_{23})$ certificate | Proves (via PARI/GP + OSCAR/GAP) that $f_{23}$ is irreducible, totally real, has square field discriminant $\mathrm{disc}(K) = 2^{22}\cdot 7^{12}\cdot 13^{16}\cdot 23^{34}\cdot 47^{22}\cdot 61^{12}\cdot 113^{18}$, has $\mathrm{Gal}(f_{23}/\mathbb{Q}) \in \{\mathrm{PSL}_2(\mathbb{F}_{23}), M_{24}, A_{24}\}$ from 7 Frobenius cycle types, and is separated from $M_{24}, A_{24}$ by a degree-1518 factor of the degree-10626 4-sum resolvent. | *unverified claim* / *computational* |
 | `psl23-separator-scoping.tex` | Negative / scoping analysis | Exhaustive analysis showing that no $k \le 3$ subset invariant and no 253-point action separates $\mathrm{PSL}_2(\mathbb{F}_{23})$ from $M_{24}$ and $A_{24}$; the degree-1518 factor of the 4-sum resolvent is minimal on $f_{23}$. | *unverified claim* / *computational* |
 | `flagship-roadb-restatement.tex` | Alternative Route B writeup | Explicit degree-48 Kummer lift route (`SL₂(𝔽₂₃)` directly as a faithful degree-48 permutation group on cosets of a subgroup of order 253) — stalled computationally because `bnfinit(K)` timed out after 8h single-threaded / 4h 6-thread parallel. | *argued* / *open* (stalled computationally) |
+| `igwriteup.sty` | Shared preamble | Packages and macros the four `.tex` files use: `\F`, `\Q`, `\Z`, `\SL`, `\PSL`, `\Br`, `\Gal`, `\disc`, `\computed`, `\proved`, `\lean`, `\cited`, `\sketch`, the theorem environments, and the biblatex/cleveref setup. Reconstructed, not the original. | build support |
+| `refs.bib` | Consolidated bibliography | Union of the two imported `.bib` files plus entries for the internal checkpoints that two writeups cite. All four documents `\addbibresource{refs.bib}`. | build support |
+| `Makefile` | Build driver | `make` builds all four PDFs; `make check` additionally fails on undefined citations/references. | build support |
+
+## Building the PDFs
+
+The four documents share `igwriteup.sty` and `refs.bib`, so they must be built from this
+directory. Each needs three LaTeX passes around one `biber` pass:
+
+```sh
+cd docs/claimed-proof
+make            # build all four PDFs
+make check      # build, then fail on any undefined citation or reference
+make clean      # remove intermediates, keep PDFs
+```
+
+`make check` is what CI runs. A missing bib entry does not stop LaTeX: the key silently
+becomes `[?]` in the PDF, so `check` promotes those warnings to errors.
+
+Requirements: a TeX distribution with `pdflatex`, `biber`, `biblatex`, `cleveref`,
+`booktabs`, `enumitem`, `mathtools`, and `microtype`. `.github/workflows/writeups.yml`
+installs the needed TeX Live packages and runs the build on every change under this folder.
 
 ## Candidate polynomial $f_{23}$
 

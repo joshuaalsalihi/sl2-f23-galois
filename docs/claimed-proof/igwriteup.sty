@@ -1,0 +1,124 @@
+%% igwriteup.sty -- shared preamble for the write-ups in docs/claimed-proof/
+%%
+%% These documents were imported from an earlier project that supplied a house
+%% style file of this name. The file itself was never imported, so the four
+%% .tex files could not be compiled. This is a faithful reconstruction of the
+%% interface they actually use; it is not a recovered original.
+%%
+%% Everything below is either (a) a package the sources use unqualified
+%% (\addbibresource, \printbibliography, \Cref, \toprule, \qedhere,
+%% \nolinkurl, \texorpdfstring) or (b) a macro that the sources use but
+%% never define locally. See docs/claimed-proof/README.md.
+%%
+%% Deliberately NOT defined here, because the sources define them per file
+%% with \newcommand or \DeclareMathOperator:
+%%   \PP \cO \fP \PGL \SU \Tr \Norm \Out \PSU \Sz \inv
+%% Defining them here would raise "command already defined".
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{igwriteup}[2026/12/06 v1.0 shared preamble for the claimed-proof write-ups]
+
+%% ------------------------------------------------------------------ fonts
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+
+%% --------------------------------------------------------------- mathematics
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{amsthm}
+\RequirePackage{mathtools}
+
+%% ------------------------------------------------------------------- tables
+\RequirePackage{booktabs}
+
+%% -------------------------------------------------------------------- lists
+\RequirePackage{enumitem}
+
+%% ------------------------------------------------------------------- layout
+\RequirePackage[letterpaper,margin=1in]{geometry}
+\RequirePackage{microtype}
+
+%% ------------------------------------------------- hyperlinks and cross-refs
+% cleveref must load after hyperref and after amsthm (both satisfied here);
+% biblatex must load after hyperref.
+\RequirePackage{xcolor}
+\RequirePackage[colorlinks=true,
+                linkcolor=blue!55!black,
+                citecolor=blue!55!black,
+                urlcolor=blue!55!black]{hyperref}
+\RequirePackage[nameinlink,capitalise]{cleveref}
+
+%% ---------------------------------------------------------------- references
+% The sources call \addbibresource{refs.bib} and \printbibliography; both are
+% provided by biblatex. Alphabetic labels keep the printed keys readable.
+\RequirePackage[backend=biber,
+                style=alphabetic,
+                maxbibnames=99,
+                maxcitenames=3,
+                giveninits=true]{biblatex}
+
+%% ==================================================== mathematical shorthands
+% Fields.
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+
+% Groups.
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+
+% Arithmetic and Galois theory.
+\newcommand{\Br}{\mathrm{Br}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\disc}{\operatorname{disc}}
+
+%% ============================================== document metadata and tagging
+% These three are used in the preamble of every document. They are recorded
+% but not typeset: they identified the generating approach and checkpoint.
+\newcommand{\igwriteup@approach}{}
+\newcommand{\igwriteup@checkoutid}{}
+\newcommand{\igwriteup@supersedes}{}
+\newcommand{\approach}[1]{\renewcommand{\igwriteup@approach}{#1}}
+\newcommand{\checkoutid}[1]{\renewcommand{\igwriteup@checkoutid}{#1}}
+\newcommand{\supersedes}[1]{\renewcommand{\igwriteup@supersedes}{#1}}
+
+% Provenance tags. \computed and \lean take a path/identifier argument;
+% \proved, \sketch and \cited may be used bare inside a title.
+% Paths can be long (compute/psi.../01-....jl), so they are typeset with
+% \nolinkurl, which breaks at punctuation instead of running off the margin.
+\newcommand{\igwriteup@tag}[2]{{\footnotesize\textsf{[#1:}~\nolinkurl{#2}\textsf{]}}}
+\newcommand{\computed}[1]{\igwriteup@tag{computed}{#1}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\proved}{\textsf{[proved]}}
+\newcommand{\sketch}{\textsf{[proof sketch]}}
+\newcommand{\cited}[2]{\cite{#1}, #2}
+
+%% ================================================================ environments
+% The sources use theorem, proposition, corollary, conjecture, question, and
+% remark, all sharing one counter so that \Cref numbers them in sequence.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+%% ================================================================ cleveref names
+% So that \Cref{thm:...} prints "Theorem 2.1" and \Cref{prop:...} "Proposition 2.2".
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{remark}{Remark}{Remarks}
+
+\endinput

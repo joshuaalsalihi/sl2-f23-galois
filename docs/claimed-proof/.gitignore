@@ -1,0 +1,16 @@
+# LaTeX build artifacts for the write-ups in this folder.
+# The PDFs are build products: CI produces them as artifacts (see
+# .github/workflows/writeups.yml), so they are not committed here.
+*.aux
+*.bcf
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.biber.log
+*.pdf

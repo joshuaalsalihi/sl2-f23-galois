@@ -1,0 +1,70 @@
+name: Build write-ups
+
+# Compiles the LaTeX write-ups in docs/claimed-proof/.
+#
+# These are the imported paper proofs (see docs/claimed-proof/README.md). They
+# are reference material with "unverified claim" status, but they still have to
+# compile: a missing style file or bib entry makes the whole folder unreadable
+# as source. This job catches that.
+
+on:
+  push:
+    paths:
+      - 'docs/claimed-proof/**'
+      - '.github/workflows/writeups.yml'
+  pull_request:
+    paths:
+      - 'docs/claimed-proof/**'
+      - '.github/workflows/writeups.yml'
+  workflow_dispatch:
+
+jobs:
+  build-writeups:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs/claimed-proof
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-lang-german \
+            biber
+
+      - name: Show tool versions
+        run: |
+          pdflatex --version | head -1
+          biber --version | head -1
+
+      - name: Build all four write-ups
+        run: make all
+
+      # Undefined citations render as "[?]" in the PDF, so a document can
+      # "compile" while being materially broken. Fail on those too.
+      - name: Check for undefined citations and references
+        run: make check
+
+      - name: Upload PDFs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claimed-proof-pdfs
+          path: docs/claimed-proof/*.pdf
+          if-no-files-found: warn
+
+      - name: Upload LaTeX logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claimed-proof-logs
+          path: |
+            docs/claimed-proof/*.log
+            docs/claimed-proof/*.biber.log
+          if-no-files-found: warn
