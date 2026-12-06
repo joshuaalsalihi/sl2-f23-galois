@@ -19,6 +19,7 @@ import Sl2F23Galois.Psl23TotallyReal
 import Sl2F23Galois.LocalBrauerBridge
 import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
+import Sl2F23Galois.Psl23Local61_113
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -141,8 +142,8 @@ Frobenius is trivial so `D_q` is cyclic and lifts to `SL₂(𝔽₂₃)`. -/
 theorem finiteInvAt_f23_at_61_113
     (v : HeightOneSpectrum (𝓞 ℚ))
     (hq : (61 : 𝓞 ℚ) ∈ v.asIdeal ∨ (113 : 𝓞 ℚ) ∈ v.asIdeal) :
-    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 := by
-  sorry
+    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
+  finiteInvAt_f23_at_61_113_of_iso (Classical.choice f23_splittingField_galoisGroup) v hq
 
 /-! ## Part 3: Sorry-free end-to-end assembly from the open targets -/
 
