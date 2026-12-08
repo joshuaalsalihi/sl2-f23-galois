@@ -13,6 +13,7 @@ on:
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
+      - '.github/workflows/comparator.yml'
   pull_request:
     paths:
       - 'Solution.lean'
@@ -24,12 +25,27 @@ on:
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
+      - '.github/workflows/comparator.yml'
 
 jobs:
   comparator:
-    runs-on: ubuntu-latest
+    # Once `Solution.lean` is sorry-free, Comparator replays the whole proof in a fresh kernel
+    # (heavy `decide +kernel` certificates included), which takes far longer than the earlier
+    # runs that stopped at the axiom check. Set the repository variable `COMPARATOR_RUNNER` to a
+    # larger runner label to use one; the default is the standard hosted runner.
+    runs-on: ${{ vars.COMPARATOR_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
+      - name: Add swap space (avoid out-of-memory kills during the kernel replay)
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 24G /mnt/comparator.swap
+          sudo chmod 600 /mnt/comparator.swap
+          sudo mkswap /mnt/comparator.swap
+          sudo swapon /mnt/comparator.swap
+          free -h
+          df -h / /mnt
       - name: Install bubblewrap for Lake comparator sandbox
         run: sudo apt-get update && sudo apt-get install -y bubblewrap
       - name: Install Lean
@@ -45,4 +61,7 @@ jobs:
           LAKE_CONFIG="$PWD/scripts/lake-cache.toml" lake cache get --package TauCeti \
             --service tauceti-trusted --repo TauCetiProject/TauCeti --rev "$rev"
       - name: Run Lake comparator against Challenge.lean and Solution.lean
-        run: lake comparator --config comparator.json --json
+        run: |
+          # Print memory every 5 minutes so a resource-related cancellation is visible in the log.
+          ( while true; do sleep 300; echo "[monitor] $(date -u +%H:%M) $(free -m | awk '/Mem:/{print "mem used " $3 "/" $2 " MB"} /Swap:/{print "swap used " $3 " MB"}' | tr '\n' ' ')"; done ) &
+          lake comparator --config comparator.json --json
