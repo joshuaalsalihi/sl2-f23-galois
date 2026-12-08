@@ -1,0 +1,163 @@
+\\ Reproducible PARI/GP script generating and verifying the local Hensel splitting
+\\ certificate for f_23 in M = Q_7(i, sqrt(7)) (Target T2c-3, q = 7).
+\\
+\\ Inputs: strictly f_23 (identical coefficients to Sl2F23Galois/Psl23Poly.lean).
+\\ Exit code: 0 iff every mathematical assertion passes.
+
+default(parisize, 512M);
+default(parisizemax, "4G");
+
+fail(msg) = { print("-- FAILED: ", msg); quit(1); };
+assert_eq(a, b, msg) = if(a != b, fail(msg));
+
+f = y^24 - 3*y^23 - 31736918*y^22 - 93193240*y^21 + 397334588156280*y^20 \
+  + 15575077276599214*y^19 - 2565536329766517720794*y^18 - 251942006168606045041056*y^17 \
+  + 9374462732627321011564454618*y^16 + 1581961293959318386547524941312*y^15 \
+  - 19887739265602643898735549371605760*y^14 - 4777139427694499928985662670279284712*y^13 \
+  + 23983599687677260618277819709400953465084*y^12 + 7130079085153405316850773471693745326879740*y^11 \
+  - 15363765038032982180292909169739661946854828740*y^10 - 4792874537779029906965398727081898649453829343364*y^9 \
+  + 4770276793686236930134991338547402792833215311116220*y^8 + 1126989691927223119068999150551751904735368204640521880*y^7 \
+  - 778443170015202904490542420810692251677970498768803908952*y^6 - 80645596480030396143868404523621785015141210431088050067848*y^5 \
+  + 61147748026948165027990234826662216065665438288953733873093000*y^4 - 1583762691583196572616100936718848899247377998673590848492387840*y^3 \
+  - 1376061532465821834582120829507451852743664659993622369884616469216*y^2 + 119637890944300107302785419223439270020163993364235792284838875354040*y \
+  - 1004854847578073077040514069862155780231571628782661459360175650444200;
+df = deriv(f, y);
+
+\\ Arithmetic in (Z / M Z)[i, pi] / (i^2 + 1, pi^2 - 7), represented as [a0, a1, b0, b1]
+\\ denoting (a0 + a1*i) + (b0 + b1*i)*pi.
+mul4(x, z, M) = {
+  my(a0=x[1], a1=x[2], b0=x[3], b1=x[4], c0=z[1], c1=z[2], d0=z[3], d1=z[4]);
+  [ (a0*c0 - a1*c1 + 7*(b0*d0 - b1*d1)) % M,
+    (a0*c1 + a1*c0 + 7*(b0*d1 + b1*d0)) % M,
+    (a0*d0 - a1*d1 + b0*c0 - b1*c1) % M,
+    (a0*d1 + a1*d0 + b0*c1 + b1*c0) % M ]
+};
+
+eval4(pol, x, M) = {
+  my(d = poldegree(pol), acc = [0, 0, 0, 0]);
+  forstep(k = d, 0, -1,
+    acc = mul4(acc, x, M);
+    acc[1] = (acc[1] + polcoeff(pol, k)) % M;
+  );
+  acc
+};
+
+\\ Exact single-step division by pi in Z[i, pi]/(i^2+1, pi^2-7)
+divPi(x) = {
+  if(x[1] % 7 != 0 || x[2] % 7 != 0, return(0));
+  [x[3], x[4], x[1] / 7, x[2] / 7]
+};
+
+divPiPow(k, x) = {
+  my(cur = x);
+  for(j = 1, k,
+    cur = divPi(cur);
+    if(type(cur) == "t_INT", return(0));
+  );
+  cur
+};
+
+isUnit4(x) = ((x[1]^2 + x[2]^2) % 7 != 0);
+
+\\ Compute the 24 exact 7-adic roots via Ferrari cubic resolvents of the 6 Q_7-quartics
+fac7 = factorpadic(f, 7, 30);
+assert_eq(#fac7[,1], 6, "Expected 6 quartic factors over Q_7");
+
+sq_class(U) = {
+  if(U == 0, return([0, 0, 0, 0]));
+  my(v = valuation(U, 7));
+  if(v % 2 == 0,
+    if(issquare(U), return([sqrt(U), 0, 0, 0]));
+    if(issquare(-U), return([0, sqrt(-U), 0, 0]));
+    fail("bad even U");
+  ,
+    if(issquare(U/7), return([0, 0, sqrt(U/7), 0]));
+    if(issquare(-U/7), return([0, 0, 0, sqrt(-U/7)]));
+    fail("bad odd U");
+  );
+};
+
+B = 6;
+M = 7^B;
+Mwork = 7^18;
+all_rts = List();
+{
+for(fi = 1, 6,
+  my(g = fac7[fi, 1]);
+  assert_eq(poldegree(g), 4, "Factor not quartic");
+  my(p = polcoeff(g, 3));
+  my(gz = subst(g, y, y - p/4));
+  my(A = polcoeff(gz, 2), Bc = polcoeff(gz, 1), Cc = polcoeff(gz, 0));
+  my(res = U^3 + 2*A*U^2 + (A^2 - 4*Cc)*U - Bc^2);
+  my(Us = polrootspadic(res, 7, 25));
+  assert_eq(#Us, 3, "Resolvent did not split over Q_7");
+  my(u1 = sq_class(Us[1]), u2 = sq_class(Us[2]), u3 = sq_class(Us[3]));
+  my(u12 = mul4(lift(u1), lift(u2), Mwork), u123 = mul4(u12, lift(u3), Mwork));
+  my(sgn = if((u123[1] + lift(Bc)) % 7^10 == 0, 1, -1));
+  u3 = sgn * u3;
+  my(signs = [[1,1,1], [1,-1,-1], [-1,1,-1], [-1,-1,1]]);
+  for(si = 1, 4,
+    my(sg = signs[si]);
+    my(z = (sg[1]*u1 + sg[2]*u2 + sg[3]*u3) / 2);
+    z[1] -= p/4;
+    my(zl = vector(4, k, lift(z[k]) % M));
+    listput(all_rts, zl);
+  );
+);
+}
+assert_eq(#all_rts, 24, "Expected 24 roots");
+
+\\ Determine exact exponent e_j = v_pi(f'(r_j)) and verify Hensel conditions mod M = 7^6
+exps = vector(24);
+{
+for(j = 1, 24,
+  my(a = all_rts[j]);
+  my(dfv = eval4(df, a, M));
+  my(e = 0, cur = dfv);
+  while(e < 2*B && !isUnit4(cur),
+    cur = divPi(cur);
+    if(type(cur) == "t_INT", fail(Str("divPi failed for f' at j=", j)));
+    e++;
+  );
+  if(!isUnit4(cur), fail(Str("f' not pi^e*unit at j=", j)));
+  if(2*e + 1 > 2*B, fail(Str("2*e+1 > 2*B at j=", j)));
+  my(fv = eval4(f, a, M));
+  my(fw = divPiPow(2*e + 1, fv));
+  if(type(fw) == "t_INT", fail(Str("pi^(2e+1) does not divide f at j=", j)));
+  exps[j] = e;
+);
+}
+
+\\ Verify pairwise separation d_{jk} <= min(e_j, e_k) for all 276 pairs
+{
+for(j = 1, 24, for(k = j + 1, 24,
+  my(diff = vector(4, m, (all_rts[j][m] - all_rts[k][m]) % M));
+  my(lim = min(exps[j], exps[k]));
+  my(ok = 0, cur = diff);
+  for(d = 0, lim,
+    if(isUnit4(cur), ok = 1; break);
+    cur = divPi(cur);
+    if(type(cur) == "t_INT", break);
+  );
+  if(!ok, fail(Str("Separation failed for (", j, ",", k, ")")));
+));
+}
+
+\\ Verify root 1 non-fixity under sigma, tau, sigma*tau (forces Gal(M/Q_7) = V_4 -> PSL_2(F_23) injective)
+r1 = all_rts[1];
+assert_eq(exps[1], 1, "Expected e_1 = 1");
+if((r1[2]) % 7 == 0, fail("r1[2] divisible by 7: sigma/sigma*tau check fails"));
+if((r1[3]^2 + r1[4]^2) % 7 == 0, fail("r1[3]^2 + r1[4]^2 divisible by 7: tau check fails"));
+
+\\ Emit Lean definition verbatim
+print("-- Generated by compute/psl23-local-7/01-local-7.gp.txt");
+print("def roots7 : List ((ℤ × ℤ × ℤ × ℤ) × ℕ) := [");
+{
+for(j = 1, 24,
+  my(a = all_rts[j]);
+  print("  ((", a[1], ", ", a[2], ", ", a[3], ", ", a[4], "), ", exps[j], ")", if(j < 24, ",", ""));
+);
+}
+print("]");
+print("-- ALL LOCAL 7 HENSEL IDENTITIES ASSERTED");
+quit(0);

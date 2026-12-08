@@ -22,6 +22,7 @@ import Sl2F23Galois.Psl23Unramified
 import Sl2F23Galois.Psl23Local23_47
 import Sl2F23Galois.Psl23Local13
 import Sl2F23Galois.Psl23Local61_113
+import Sl2F23Galois.Psl23Local7
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -135,8 +136,8 @@ forcing `D₇ = V₄` (rather than the obstructed `C₄` case), where every conf
 theorem finiteInvAt_f23_at_7
     (v : HeightOneSpectrum (𝓞 ℚ))
     (h7 : (7 : 𝓞 ℚ) ∈ v.asIdeal) :
-    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 := by
-  sorry
+    finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
+  finiteInvAt_f23_at_7_of_iso (Classical.choice f23_splittingField_galoisGroup) v h7
 
 /-- **T2c-4. Primes `q = 61, 113` (tame, cyclic `D = I` with trivial Frobenius).**
 At `q = 61` (type `(2, 1)^12`, `D = I = C₂`) and `q = 113` (type `(4, 1)^6`, `D = I = C₄`),

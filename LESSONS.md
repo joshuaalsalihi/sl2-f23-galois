@@ -167,3 +167,21 @@ pay the same debugging cost twice.
       identical index types (they loop); factor finite double-sum products into explicit helper lemmas.
     - For `Equiv.Perm` on a subtype (`f23Q.rootSet L`), use `ext x : 1` so `ext` does not descend
       into `Subtype.val`.
+
+23. **Pattern-matching tuples in `decide +kernel`, `Ω[X]`, and local-ring `IsLocalRing.residue` traps (2026-12-06):**
+    - Inside recursive accumulator steps evaluated by `decide +kernel` (such as Horner evaluation
+      over `Z4 := ℤ × ℤ × ℤ × ℤ` in `Psl23Local7.lean`), **never** extract tuple components with
+      projections (`x.1`, `x.2.1`, `x.2.2.1`, `x.2.2.2`) across multiple occurrences: each
+      projection constructs a distinct `Prod.fst`/`Prod.snd` term, defeating the kernel's WHNF
+      pointer cache and causing exponential (`16^n`) blowup. Pattern-matching
+      `| (a0, a1, b0, b1) => ...` binds each component once and evaluates all 24 degree-24 roots +
+      276 pairwise separations in ~13 s.
+    - Never write `Ω[X]` for polynomials over a local variable named `Ω`: Mathlib parses `Ω[...]`
+      as Kähler differentials (`expected '⁄'`). Write `Polynomial Ω` explicitly.
+    - When applying `Polynomial.Splits.mul` to a 4-fold product `p1 * p2 * p3 * p4`, match the
+      **left-associative** shape `(((h1.mul h2).mul h3).mul h4)` rather than balanced
+      `((h1.mul h2).mul (h3.mul h4))`; mismatching associativity triggers an `isDefEq` timeout
+      unfolding polynomial multiplication.
+    - Over `𝒪[M]` with local `letI` valuative instances, `rw [map_add]` / `rw [map_sub]` on
+      `IsLocalRing.residue 𝒪[M]` can hit a typeclass timeout searching for `AddHomClass`; use
+      `RingHom.map_add` / `RingHom.map_sub` directly.

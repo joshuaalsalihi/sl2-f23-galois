@@ -43,6 +43,7 @@ globs = [
   "Sl2F23Galois.Psl23Unramified",
   "Sl2F23Galois.Psl23Local23_47",
   "Sl2F23Galois.Psl23Local61_113",
+  "Sl2F23Galois.Psl23Local7",
   "Sl2F23Galois.LocalOddReduction",
   "Sl2F23Galois.Psl23Local13",
   "Sl2F23Galois.Fidelity.HilbertSymbol",
