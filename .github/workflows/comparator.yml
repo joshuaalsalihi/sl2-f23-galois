@@ -58,8 +58,16 @@ jobs:
       - name: Fetch Tau Ceti's compiled outputs (trusted cache, pinned revision)
         run: |
           rev=$(jq -r '.packages[] | select(.name == "TauCeti") | .rev' lake-manifest.json)
-          LAKE_CONFIG="$PWD/scripts/lake-cache.toml" lake cache get --package TauCeti \
-            --service tauceti-trusted --repo TauCetiProject/TauCeti --rev "$rev"
+          # The trusted cache sits behind Cloudflare and occasionally times out (HTTP 524); retry.
+          for attempt in 1 2 3 4 5; do
+            if LAKE_CONFIG="$PWD/scripts/lake-cache.toml" lake cache get --package TauCeti \
+                --service tauceti-trusted --repo TauCetiProject/TauCeti --rev "$rev"; then
+              exit 0
+            fi
+            echo "Tau Ceti cache fetch attempt $attempt failed; retrying in $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Run Lake comparator against Challenge.lean and Solution.lean
         run: |
           # Print memory every 5 minutes so a resource-related cancellation is visible in the log.
