@@ -5,7 +5,8 @@
 - **Status:** *computational* for this script. The certificate it emits (< 1 KB) is re-checked by
   the Lean kernel in `Sl2F23Galois/Psl23Local7.lean` (`decide +kernel`, zero `native_decide`),
   which proves `Sl2F23Galois.finiteInvAt_f23_at_7_of_iso` and discharges
-  `Targets.finiteInvAt_f23_at_7` (pending cross-family review and green CI).
+  `Targets.finiteInvAt_f23_at_7`. Cross-family review **holds** (Anthropic Claude, 2026-12-09,
+  Research Notes §6) and CI is green, so the target is *proved (Lean)*.
 - **What the script computes:**
   - Factors `f₂₃` over `ℚ₇` into 6 irreducible quartics (`factorpadic`), solves each quartic via
     its Ferrari cubic resolvent over `ℚ₇`, and extracts all 24 approximate roots

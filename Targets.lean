@@ -1,14 +1,15 @@
 /-
 Intermediate targets on the way to `Sl2F23Galois.sl2_f23_isRealizable` (`Challenge.lean`).
 
-Each open target below is an exact statement with a deliberate `sorry`. Never weaken a statement
-here; add a new target instead.
+**Status (2026-12-09): every leaf target below is proved and cross-family reviewed.** None of
+them contains a `sorry`, and `scripts/Audit.lean` audits this module's declarations separately
+from the `Sl2F23Galois` library. Do not weaken a statement here; add a new target instead.
 
 The assembly theorem `sl2_f23_isRealizable_from_targets` at the bottom has **no `sorry` of its
 own**: it composes the machine-checked global-to-local reduction
 `Sl2F23Galois.sl2_f23_isRealizable_of_local_vanishing` (`Sl2F23Galois/EmbeddingReduction.lean`)
-with the exact open targets below. Discharging those open targets turns this directly into a
-sorry-free `Solution.lean` verifiable by Comparator against `Challenge.lean`.
+with the leaf targets below, so `Solution.lean` is sorry-free and the remaining gate is the
+Comparator run.
 -/
 import Sl2F23Galois
 import Sl2F23Galois.EmbeddingReduction
@@ -39,8 +40,8 @@ open scoped NumberField Polynomial
 /-- **T1a. Irreducibility of `f₂₃` over `ℚ`.**
 Stepping stone to `T1c`. The two-prime subset-sum scaffold (`p = 17`, degrees `{1, 23}`, and
 `p = 73`, degrees `{12, 12}`), product identities, and Bézout separability certificates are
-already proved in `Sl2F23Galois/Psl23Poly.lean`; Rabin irreducibility is in
-`Sl2F23Galois/TauCetiInputs.lean` (`rabin_irreducible_iff`), and the remainder chains are in
+proved in `Sl2F23Galois/Psl23Poly.lean`; Rabin irreducibility is the **Mathlib-only**
+`Sl2F23Galois/Rabin.lean` (`rabin_irreducible_iff`, no Tau Ceti), and the remainder chains are in
 `compute/psl23-modp-and-rabin/03-rabin-chain.gp.txt`. -/
 theorem f23_irreducible : Irreducible f23Q :=
   f23Q_irreducible
@@ -130,9 +131,12 @@ theorem finiteInvAt_f23_at_13
     finiteInvAt ℚ v (sl2_23_brauerClass f23Realization) = 0 :=
   finiteInvAt_f23_at_13_of_iso (Classical.choice f23_splittingField_galoisGroup) v h13
 
-/-- **T2c-3. Prime `q = 7` (tame, `D₇ = V₄`).**
-At `q = 7`, the claimed factorization type is `(2, 2)^6`, and `7` splits completely in `K(√7)`
-forcing `D₇ = V₄` (rather than the obstructed `C₄` case), where every configuration has `ζ = +1`. -/
+/-- **T2c-3. Prime `q = 7` (tame, wild inertia `D₇ = V₄`).**
+At `q = 7` the factorization type is `(2, 2)^6`: `7` has six primes in `ℚ(f₂₃)`, each with
+`(e, f) = (2, 2)`. In each of them `7` and `-1` are local squares, so the local field is
+`ℚ₇(i, √7)` and `D₇ = V₄ = C₂ × C₂` (not the obstructed `C₄` case). The Witt criterion
+`(-1,7)(-1,-1)(7,7) = 1` then gives a `Q₈`-embedding, realized explicitly by
+`N = ℚ₇(i, √7)(√(7 − 14i − 6√7 − 3i√7))`; `LocalBrauerBridge` finishes the lift to `SL₂(𝔽₂₃)`. -/
 theorem finiteInvAt_f23_at_7
     (v : HeightOneSpectrum (𝓞 ℚ))
     (h7 : (7 : 𝓞 ℚ) ∈ v.asIdeal) :

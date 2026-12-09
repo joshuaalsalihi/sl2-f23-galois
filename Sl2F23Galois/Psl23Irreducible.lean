@@ -18,9 +18,9 @@ This module proves `Sl2F23Galois.f23Q_irreducible : Irreducible f23Q` with zero 
      `G ∣ X^(p^k) - evalAsc p R[k]` for every `k < R.length` with zero call-by-name duplication in
      Lean's kernel reducer.
    - `checkBezout p gList (listSub p R[m] [0, 1]) u v` certifies `IsCoprime (X^(p^m) - X) G`.
-   Together with `Sl2F23Galois.rabin_irreducible_iff` (from Tau Ceti's
-   `Polynomial.rabin_iff_irreducible`), this gives a fast, reusable kernel certificate for
-   irreducibility over `(ZMod p)[X]`.
+   Together with `Sl2F23Galois.rabin_irreducible_iff` (this project's **Mathlib-only**
+   `Sl2F23Galois/Rabin.lean`; it does not depend on Tau Ceti), this gives a fast, reusable
+   kernel certificate for irreducibility over `(ZMod p)[X]`.
 2. **Factor irreducibility at `p = 17` and `p = 73`:**
    - `h17 := h17Z mod 17` (degree `23`, prime factor `23` ⇒ `m = 1`).
    - `h73a := h73aZ mod 73` (degree `12`, prime factors `2, 3` ⇒ `m ∈ {6, 4}`).

@@ -185,3 +185,16 @@ pay the same debugging cost twice.
     - Over `𝒪[M]` with local `letI` valuative instances, `rw [map_add]` / `rw [map_sub]` on
       `IsLocalRing.residue 𝒪[M]` can hit a typeclass timeout searching for `AddHomClass`; use
       `RingHom.map_add` / `RingHom.map_sub` directly.
+
+24. **The axiom audit did not cover `Targets` (2026-12-09):**
+    - `scripts/Audit.lean` filtered on the module-name prefix `` `Sl2F23Galois ``, and `Targets` is a
+      separate library (`lean_lib name = "Targets"`), so **none** of the 15 `Targets` declarations
+      were audited. A `sorry` appended to `Targets.lean` left the old audit reporting
+      `passed: 3400 declarations` (it even absorbed the probe into the count);
+      the fixed audit reports `Targets audit FAILED: [... sorryAx]`.
+    - `scripts/Audit.lean` now imports `Targets` and reports the library and the assembly
+      separately (`axiom audit passed: 3399 …`, `Targets audit passed: 15 …`). Keep both counts
+      visible so a regression in either is obvious.
+    - `scripts/Ledger.lean` was already fine: it detects `sorryAx` in `Targets` transitively.
+    - Lean gotcha: a `/-- … -/` doc comment cannot attach to `open X in #eval`, so the second audit
+      block uses a `/- … -/` comment; with `/--` it fails with `unexpected token 'open'`.
