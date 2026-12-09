@@ -1,0 +1,47 @@
+SL_2(F_23) order: 12144
+PSL_2(F_23) order: 6072
+PSL element-order histogram: {1: 1, 2: 253, 3: 506, 4: 506, 6: 506, 11: 2760, 12: 1012, 23: 528}
+order histogram matches PSL_2(23): OK
+
+=== (1) q = 23, 47:  D = C_23, e = 23 odd => g2 = 1, f = 1 => gsig = 1 ===
+  q = 23: C_23 subgroups = 24, configurations = 528, zeta != +1: 0
+  q = 47: C_23 subgroups = 24, configurations = 528, zeta != +1: 0
+  note: q = 23 is the wild prime ell; handled here by the same a = 0 case.
+
+=== (2) q = 13:  D = C_6 (13 = 1 mod 3), e = 3 odd => g2 = 1 ===
+  involutions acting on <g3> as the q = 13 Frobenius: 1
+  (g2, gsig) configurations checked: 3, zeta != +1: 0
+  structural reason: a = 0, so zeta = hsig * 1 * hsig^{-1} * 1^{-13} = 1,
+  for ANY lift hsig. No arithmetic input is needed.
+  D is abelian of order 6, i.e. C_6 (not D_3 = S_3)
+  preimage order 12, element orders [1, 2, 3, 4, 6, 12]
+  => preimage is cyclic C_12, so it does NOT split over D.  (SL_2(F_23)
+     has the unique involution -I, so it contains no C_2 x C_6 and no S_3.)
+     zeta = +1 still holds, for the structural reason above.
+
+=== (3) q = 7:  D of order 4, e = 2 => g2 = the involution of I ===
+  V_4 configurations (gsig an involution commuting with g2): 12
+  zeta != +1: 0   (paper: +1 for all V_4 configurations)
+  C_4 alternative (g2 = gs^2, gsig of order 4): zeta = {-1}
+  => the V_4 reading gives +1 and the C_4 reading gives -1, exactly as claimed.
+     This is the one prime where the factorization type alone is ambiguous;
+     the archived script 02(d) resolves it arithmetically (7 splits in K(sqrt 7)).
+
+=== (4) q = 61 (D = I = C_2)  and  q = 113 (D = I = C_4) ===
+  q = 61: C_2 subgroups = 253, configurations = 253, zeta != +1: 0
+  q = 113: C_4 subgroups = 253, configurations = 506, zeta != +1: 0
+  reason: gsig = 1, so zeta = h2^{1-q}; h2 has order 2*ord(g2) in SL_2,
+  and q = 1 mod 2*ord(g2) makes the exponent a multiple of the order.
+
+=== (5) well-definedness of zeta (needed for thm:local at tame q) ===
+  (a) lift independence: checked above by construction (all four h2,hsig).
+  (b) gsig -> gsig * i for i in I, at a tame prime: checked, zeta unchanged.
+      q = 13, gsig in its I-coset: zeta constant = +1 -> True
+      q =  7, gsig in its I-coset: zeta constant = +1 -> True
+
+=== SUMMARY ===
+  All six ramified odd primes: zeta = +1 for every admissible configuration.
+  q = 7 V_4 vs C_4 dichotomy: reproduced exactly (+1 vs -1).
+  q = 13: D = C_6, preimage C_12 (non-split); zeta = +1 since inertia has odd order.
+  q = 61, 113: even local image, zeta = +1 -- 'even order obstructs' is FALSE.
+AUDIT: prop:criterion23 CONFIRMED (independently, no CAS).

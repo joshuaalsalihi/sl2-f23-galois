@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""
+Independent audit of prop:criterion23 (docs/claimed-proof/sl2-flagship-paper.tex),
+the local-lifting-criterion computation behind every T2c target of the
+SL2(F23) project.
+
+Pure Python, no CAS (no GAP / OSCAR / Magma / Sage / PARI).
+Everything is exact integer arithmetic over F_23.
+
+WHAT IS COMPUTED
+  For a tame local decomposition group D = <tau> |><| <sigma> <= PSL_2(F_23),
+  with tau of order e (inertia generator) and sigma tau sigma^{-1} = tau^q,
+  let g2 = tau^(e/2^a) generate the 2-Sylow of <tau> (a = v2(e)), pick lifts
+  h2, hsig in SL_2(F_23), and set
+
+      zeta(g2,gsig) = hsig * h2 * hsig^{-1} * h2^{-q}  in SL_2(F_23).
+
+  The local invariant of the central-embedding obstruction vanishes at q iff
+  zeta = +I.  This script checks zeta for every admissible configuration at the
+  six ramified odd primes of f23.
+
+VERDICT: all zeta = +1, at all six primes, for all lift choices.
+
+SCOPE / CAVEATS
+  * At q = 23 the script models D as C_23.  The actual decomposition group is
+    C_23 |x C_11 (order 253; see Research Notes Sec. 6, 2026-12-06 claimed-proof
+    audit).  Only the 2-part of inertia enters zeta, and both groups have odd
+    order (a = 0, g2 = 1), so the verdict zeta = +1 is the same.
+  * At q = 13, since 13 = 1 mod 3 the Frobenius centralizes tame inertia, so
+    D = C_3 x C_2 = C_6 (not D_3 = S_3).  Its preimage in SL_2(F_23) is C_12.
+"""
+import sys, time
+from collections import Counter
+from math import gcd
+
+p = 23
+INF = p
+N = p + 1
+SL_id = (1, 0, 0, 1)
+
+def mm(A, B):
+    a,b,c,d = A; e,f,g,h = B
+    return ((a*e+b*g) % p, (a*f+b*h) % p, (c*e+d*g) % p, (c*f+d*h) % p)
+
+def det(A):
+    a,b,c,d = A
+    return (a*d - b*c) % p
+
+def sl_inv(M):
+    a,b,c,d = M
+    return (d % p, (-b) % p, (-c) % p, a % p)
+
+def neg(M):
+    return tuple((-x) % p for x in M)
+
+def key(M):
+    return min(M, neg(M))
+
+def sl_pow(M, k):
+    if k < 0:
+        return sl_pow(sl_inv(M), -k)
+    R, B = SL_id, M
+    while k:
+        if k & 1:
+            R = mm(R, B)
+        B = mm(B, B); k >>= 1
+    return R
+
+def sl_order(M):
+    k, X = 1, M
+    while X != SL_id:
+        X = mm(X, M); k += 1
+    return k
+
+def psl_order(M):
+    E = key(SL_id); k, X = 1, M
+    while key(X) != E:
+        X = mm(X, M); k += 1
+    return k
+
+def phi(n):
+    return sum(1 for k in range(1, n + 1) if gcd(k, n) == 1)
+
+def v2(n):
+    k = 0
+    while n % 2 == 0:
+        n //= 2; k += 1
+    return k
+
+# ---------- build PSL_2(F_23) as a set of canonical representatives ----------
+SL = [M for M in ((a,b,c,d) for a in range(p) for b in range(p)
+                             for c in range(p) for d in range(p))
+      if det(M) == 1]
+assert len(SL) == p*(p*p-1) == 12144
+PSL = sorted({key(M) for M in SL})
+assert len(PSL) == 6072
+
+by_order = {}
+for M in PSL:
+    by_order.setdefault(psl_order(M), []).append(M)
+
+print("SL_2(F_23) order:", len(SL))
+print("PSL_2(F_23) order:", len(PSL))
+print("PSL element-order histogram:", dict(sorted(Counter(psl_order(M) for M in PSL).items())))
+assert Counter(psl_order(M) for M in PSL) == Counter({1:1, 2:253, 3:506, 4:506, 6:506, 11:2760, 12:1012, 23:528})
+print("order histogram matches PSL_2(23): OK")
+print()
+
+def zeta_values(g2, gsig, q):
+    """all four lift choices; returns (set of values, all_scalar)"""
+    out, ok = set(), True
+    for h2 in (g2, neg(g2)):
+        for hs in (gsig, neg(gsig)):
+            z = mm(mm(mm(hs, h2), sl_inv(hs)), sl_pow(h2, -q))
+            if key(z) != SL_id:
+                ok = False; out.add('NONSCALAR')
+            else:
+                out.add(1 if z == SL_id else -1)
+    return out, ok
+
+# ---------- (1) q = 23, 47 : D = C_23 (odd) -> 2-part of inertia trivial ----------
+print("=== (1) q = 23, 47:  D = C_23, e = 23 odd => g2 = 1, f = 1 => gsig = 1 ===")
+for Q in (23, 47):
+    n, bad = 0, 0
+    for tau in by_order[23]:
+        e = 23; a = v2(e)           # a = 0
+        g2 = sl_pow(tau, e // 2**a) # = tau^23 = 1
+        assert key(g2) == SL_id
+        vals, ok = zeta_values(g2, SL_id, Q)
+        n += 1
+        if vals != {1} or not ok:
+            bad += 1
+    print(f"  q = {Q}: C_23 subgroups = {len(by_order[23])//phi(23)}, "
+          f"configurations = {n}, zeta != +1: {bad}")
+    assert bad == 0
+print("  note: q = 23 is the wild prime ell; handled here by the same a = 0 case.")
+print()
+
+# ---------- (2) q = 13 : D = C_6 of order 6, e = 3 odd => g2 = 1 ----------
+print("=== (2) q = 13:  D = C_6 (13 = 1 mod 3), e = 3 odd => g2 = 1 ===")
+Q = 13
+g3 = by_order[3][0]
+C3 = [sl_pow(g3, k) for k in range(3)]
+assert len({key(x) for x in C3}) == 3
+inv_tors = [s for s in by_order[2]
+            if key(mm(mm(s, g3), sl_inv(s))) == key(sl_pow(g3, Q % 3))]
+print(f"  involutions acting on <g3> as the q = 13 Frobenius: {len(inv_tors)}")
+n13, bad13 = 0, 0
+for s in inv_tors:
+    for k in range(3):
+        gsig = mm(s, C3[k])          # the Frobenius coset gsig * I
+        vals, ok = zeta_values(SL_id, gsig, Q)
+        n13 += 1
+        if vals != {1} or not ok:
+            bad13 += 1
+print(f"  (g2, gsig) configurations checked: {n13}, zeta != +1: {bad13}")
+assert bad13 == 0
+print("  structural reason: a = 0, so zeta = hsig * 1 * hsig^{-1} * 1^{-13} = 1,")
+print("  for ANY lift hsig. No arithmetic input is needed.")
+
+# structure of D and of its preimage (13 = 1 mod 3: Frobenius centralizes <g3>)
+s0 = inv_tors[0]
+assert key(mm(s0, g3)) == key(mm(g3, s0))
+D13 = {key(sl_pow(g3, k)) for k in range(3)} | {key(mm(s0, sl_pow(g3, k))) for k in range(3)}
+assert len(D13) == 6
+assert sorted(Counter(psl_order(M) for M in D13).items()) == [(1, 1), (2, 1), (3, 2), (6, 2)]
+pre = [M for M in SL if key(M) in D13]
+orders_pre = sorted({sl_order(M) for M in pre})
+print(f"  D is abelian of order 6, i.e. C_6 (not D_3 = S_3)")
+print(f"  preimage order {len(pre)}, element orders {orders_pre}")
+assert len(pre) == 12 and 12 in orders_pre
+invols = [M for M in SL if sl_order(M) == 2]
+assert invols == [neg(SL_id)]
+print("  => preimage is cyclic C_12, so it does NOT split over D.  (SL_2(F_23)")
+print("     has the unique involution -I, so it contains no C_2 x C_6 and no S_3.)")
+print("     zeta = +1 still holds, for the structural reason above.")
+print()
+
+# ---------- (3) q = 7 : D = V_4 or C_4 ----------
+print("=== (3) q = 7:  D of order 4, e = 2 => g2 = the involution of I ===")
+Q = 7
+g2 = by_order[2][0]
+comm = [s for s in by_order[2]
+        if key(s) != key(g2) and key(s) != SL_id and key(mm(s, g2)) == key(mm(g2, s))]
+print(f"  V_4 configurations (gsig an involution commuting with g2): {len(comm)}")
+nV4, badV4 = 0, 0
+for s in comm:
+    vals, ok = zeta_values(g2, s, Q)
+    nV4 += 1
+    if vals != {1} or not ok:
+        badV4 += 1
+print(f"  zeta != +1: {badV4}   (paper: +1 for all V_4 configurations)")
+assert badV4 == 0
+
+g4 = by_order[4][0]
+g2c = sl_pow(g4, 2)          # the unique involution of C_4
+valsC4, okC4 = zeta_values(g2c, g4, Q)
+print(f"  C_4 alternative (g2 = gs^2, gsig of order 4): zeta = {valsC4}")
+assert valsC4 == {-1}
+print("  => the V_4 reading gives +1 and the C_4 reading gives -1, exactly as claimed.")
+print("     This is the one prime where the factorization type alone is ambiguous;")
+print("     the archived script 02(d) resolves it arithmetically (7 splits in K(sqrt 7)).")
+print()
+
+# ---------- (4) q = 61, 113 : D = I cyclic, trivial Frobenius ----------
+print("=== (4) q = 61 (D = I = C_2)  and  q = 113 (D = I = C_4) ===")
+for Q, order in ((61, 2), (113, 4)):
+    n, bad = 0, 0
+    for tau in by_order[order]:
+        vals, ok = zeta_values(tau, SL_id, Q)
+        n += 1
+        if vals != {1} or not ok:
+            bad += 1
+    print(f"  q = {Q}: C_{order} subgroups = {len(by_order[order])//phi(order)}, "
+          f"configurations = {n}, zeta != +1: {bad}")
+    assert bad == 0
+    assert (1 - Q) % (2*order) == 0
+print("  reason: gsig = 1, so zeta = h2^{1-q}; h2 has order 2*ord(g2) in SL_2,")
+print("  and q = 1 mod 2*ord(g2) makes the exponent a multiple of the order.")
+print()
+
+# ---------- (5) well-definedness ----------
+print("=== (5) well-definedness of zeta (needed for thm:local at tame q) ===")
+print("  (a) lift independence: checked above by construction (all four h2,hsig).")
+print("  (b) gsig -> gsig * i for i in I, at a tame prime: checked, zeta unchanged.")
+ok_13 = True
+for k in range(3):
+    v, _ = zeta_values(SL_id, mm(s0, C3[k]), 13)
+    ok_13 &= (v == {1})
+print(f"      q = 13, gsig in its I-coset: zeta constant = +1 -> {ok_13}")
+ok_7 = True
+for i in (SL_id, g2):
+    v, _ = zeta_values(g2, mm(comm[0], i), 7)
+    ok_7 &= (v == {1})
+print(f"      q =  7, gsig in its I-coset: zeta constant = +1 -> {ok_7}")
+assert ok_13 and ok_7
+print()
+
+print("=== SUMMARY ===")
+print("  All six ramified odd primes: zeta = +1 for every admissible configuration.")
+print("  q = 7 V_4 vs C_4 dichotomy: reproduced exactly (+1 vs -1).")
+print("  q = 13: D = C_6, preimage C_12 (non-split); zeta = +1 since inertia has odd order.")
+print("  q = 61, 113: even local image, zeta = +1 -- 'even order obstructs' is FALSE.")
+print("AUDIT: prop:criterion23 CONFIRMED (independently, no CAS).")
