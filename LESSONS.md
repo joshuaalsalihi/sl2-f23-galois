@@ -198,3 +198,7 @@ pay the same debugging cost twice.
     - `scripts/Ledger.lean` was already fine: it detects `sorryAx` in `Targets` transitively.
     - Lean gotcha: a `/-- … -/` doc comment cannot attach to `open X in #eval`, so the second audit
       block uses a `/- … -/` comment; with `/--` it fails with `unexpected token 'open'`.
+    - Principia's project editor is hard-capped at **100 source files**. `compute/psl23-local-7/`
+      is only half-present there (`01-local-7.gp.txt` is in, `README.md` is not), and the cap also
+      blocks `01-local-7.out.txt`. The authoritative copies are on GitHub; do not report a
+      Principia sync as complete for that folder.
