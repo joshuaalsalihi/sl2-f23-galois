@@ -1,31 +1,13 @@
 name: Comparator verification
 
+# Manual trigger only (Actions tab → "Comparator verification" → Run workflow, or
+# `gh workflow run comparator.yml --ref main`). With the proof sorry-free, Comparator replays the
+# full dependency closure of `Solution.lean` (~118k Mathlib/Tau Ceti/project declarations) in one
+# single-threaded kernel process; this needs well over the 16 GB of a standard hosted runner (measured
+# >28 GB, 2026-12-09), so running it on every push only burns a 6-hour runner without a verdict.
+# Run it on a large runner by setting the repository variable `COMPARATOR_RUNNER` first.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'Solution.lean'
-      - 'Challenge.lean'
-      - 'comparator.json'
-      - 'Targets.lean'
-      - 'Sl2F23Galois/**'
-      - 'Sl2F23Galois.lean'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - '.github/workflows/comparator.yml'
-  pull_request:
-    paths:
-      - 'Solution.lean'
-      - 'Challenge.lean'
-      - 'comparator.json'
-      - 'Targets.lean'
-      - 'Sl2F23Galois/**'
-      - 'Sl2F23Galois.lean'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - '.github/workflows/comparator.yml'
 
 jobs:
   comparator:
